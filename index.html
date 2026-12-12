@@ -927,7 +927,7 @@ function podList() {
       due.map(p => btn(p.n + '편 기억 검사', () => podTest(p.n))),
       next ? btn(next.n + '편 검사하기', () => podTest(next.n), due.length ? 'ghost' : '') : !due.length && h('p', { class: 'hint' }, '올라온 편을 모두 통과했어요.')),
     !window.claude && 'caches' in window && h('div', { class: 'card', style: 'gap:12px' }, h('h2', null, '인터넷 없이 듣기'), h('p', { class: 'ko' }, '지하철처럼 끊기는 곳에서도 나오도록 모든 편을 폰에 받아 둬요.'), offlineBtn()),
-    h('div', { class: 'card', style: 'gap:6px' }, h('h2', null, '앞으로 나올 편'), h('div', null, POD_PLAN.map((t, i) => !have.has(i + 1) && h('div', { class: 'soon' }, h('b', null, i + 1), t)).filter(Boolean))),
+    have.size < POD_PLAN.length && h('div', { class: 'card', style: 'gap:6px' }, h('h2', null, '앞으로 나올 편'), h('div', null, POD_PLAN.map((t, i) => !have.has(i + 1) && h('div', { class: 'soon' }, h('b', null, i + 1), t)).filter(Boolean))),
   ] });
 }
 async function podPlay(n) {
