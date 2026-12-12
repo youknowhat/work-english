@@ -1,0 +1,2 @@
+{ "name": "업무 영어", "short_name": "업무 영어", "description": "개발자·테크리드를 위한 4주 업무 영어와 출퇴근 팟캐스트", "lang": "ko", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#f2f4f6", "theme_color": "#3182f6",
+  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

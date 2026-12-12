@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>4주 업무 영어</title>
+<meta name="claude:search" content="한국인 개발자와 테크리드를 위한 4주(28일) 업무 영어 학습 앱. 날마다 복습, 단어, 문장, 문법, 듣기, 읽기, 말하기 순서로 60~90분 공부하고, 원어민 음성을 듣고 따라 말하며 퀴즈로 확인한다. 스탠드업, 회의, 코드 리뷰, 장애 대응, 1:1 같은 실제 업무 상황으로 구성된 영어 회화 코스. 표현집 검색, 저장, 흘려듣기, 학습 기록이 있는 모바일용 학습 트래커.">
+<style>
+/* 레이아웃: 옅은 회색 바탕에 테두리 없는 흰 카드. 화면마다 큰 제목 한 줄과 할 일 하나, 엄지 닿는 아래쪽에 큰 버튼과 탭 세 개. */
+:root {
+  --bg: #f2f4f6; --card: #ffffff; --soft: #f2f4f6; --ink: #191f28; --sub: #4e5968; --weak: #8b95a1; --line: #e5e8eb;
+  --accent: #3182f6; --accent-ink: #ffffff; --tint: #e8f3ff;
+  --good: #03a765; --good-bg: #e3f8ee; --bad: #e9404d; --bad-bg: #ffecee; --mark: #ffb331;
+  --ko: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --en: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101013; --card: #1b1b21; --soft: #26262e; --ink: #ececf1; --sub: #b0b8c1; --weak: #7e8794; --line: #2e2e38;
+    --accent: #4593fc; --accent-ink: #ffffff; --tint: #1a2b47;
+    --good: #3dd598; --good-bg: #12322a; --bad: #ff6b76; --bad-bg: #3a1a1f; --mark: #f0a824;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101013; --card: #1b1b21; --soft: #26262e; --ink: #ececf1; --sub: #b0b8c1; --weak: #7e8794; --line: #2e2e38;
+  --accent: #4593fc; --accent-ink: #ffffff; --tint: #1a2b47;
+  --good: #3dd598; --good-bg: #12322a; --bad: #ff6b76; --bad-bg: #3a1a1f; --mark: #f0a824;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ko); letter-spacing: -.012em; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; letter-spacing: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#app { height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 20px 6px; min-height: 52px; }
+.top h1 { font-size: 17px; font-weight: 700; margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.top .back { border: 0; background: none; padding: 8px 6px 8px 0; margin-left: -4px; display: grid; place-items: center; }
+.top .back svg, .chev svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.chip { font-weight: 700; font-size: 13px; padding: 5px 11px; border-radius: 999px; background: var(--card); color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+main { flex: 1; overflow-y: auto; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
+main.tabbed { padding-top: calc(22px + env(safe-area-inset-top)); }
+main > * { animation: up .36s cubic-bezier(.2, .8, .2, 1) both; }
+main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animation-delay: .08s; } main > *:nth-child(n+4) { animation-delay: .12s; }
+main.still > * { animation: none; }
+@keyframes up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.86) translateY(8px); } }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.foot { padding: 10px 20px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.foot .btns { display: flex; gap: 10px; }
+.btn { flex: 1; border: 0; border-radius: 16px; min-height: 56px; padding: 14px 18px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 17px; transition: transform .12s, filter .12s; }
+.btn:active { transform: scale(.97); filter: brightness(.94); }
+.btn.ghost { background: var(--tint); color: var(--accent); }
+.btn.small { flex: none; min-height: 40px; padding: 8px 14px; font-size: 14.5px; border-radius: 12px; font-weight: 700; }
+.btn:disabled { background: var(--line); color: var(--weak); }
+.foot.good .btn:not(.ghost) { background: var(--good); } .foot.bad .btn:not(.ghost) { background: var(--bad); }
+.fb { border-radius: 18px; padding: 14px 16px; font-weight: 800; font-size: 17px; animation: pop .28s cubic-bezier(.2, .9, .3, 1.2) both; }
+.fb.good { background: var(--good-bg); color: var(--good); } .fb.bad { background: var(--bad-bg); color: var(--bad); }
+.fb small { display: block; font-weight: 500; font-size: 14.5px; margin-top: 2px; color: var(--ink); }
+.card { background: var(--card); border-radius: 24px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; }
+.label { font-weight: 700; font-size: 13.5px; color: var(--weak); }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--accent); }
+.h1 { font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+.head { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+.brand { font-weight: 800; font-size: 18px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border-radius: 999px; padding: 6px 12px 6px 8px; font-size: 13.5px; font-weight: 700; color: var(--sub); }
+.pill svg { width: 18px; height: 18px; fill: var(--weak); } .pill.hot svg { fill: #ff7a1a; } .pill.hot { color: var(--ink); }
+.en { font-family: var(--en); font-size: 22px; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.en.big { font-size: 32px; font-weight: 800; line-height: 1.2; }
+.en.sm { font-size: 17px; font-weight: 500; }
+.ko { color: var(--sub); font-size: 15.5px; }
+.strong { font-weight: 800; font-size: 19px; line-height: 1.35; }
+.tip { font-size: 14.5px; color: var(--sub); background: var(--soft); border-radius: 14px; padding: 12px 14px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.play { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--tint); display: grid; place-items: center; flex: none; transition: transform .12s; }
+.play:active { transform: scale(.9); }
+.play svg { width: 18px; height: 18px; fill: var(--accent); }
+.play.on { background: var(--accent); } .play.on svg { fill: var(--accent-ink); }
+.star { border: 0; background: none; padding: 8px; flex: none; color: var(--line); display: grid; place-items: center; transition: transform .15s; }
+.star svg { width: 26px; height: 26px; fill: currentColor; } .star.on { color: var(--mark); } .star:active { transform: scale(1.25); }
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice { text-align: left; border: 2px solid transparent; background: var(--card); border-radius: 18px; padding: 17px 18px; font-size: 16.5px; font-weight: 600; transition: transform .12s; }
+.choice:active { transform: scale(.98); }
+.choice.right { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+.choice.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); animation: shake .3s; }
+.note { font-size: 15px; padding: 13px 15px; border-radius: 14px; background: var(--tint); }
+.note.good { background: var(--good-bg); color: var(--good); font-weight: 700; }
+.note.bad { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+textarea, input[type=text], input[type=search] { width: 100%; font: 500 17px/1.4 var(--en); color: var(--ink); background: var(--card); border: 2px solid transparent; border-radius: 16px; padding: 15px 16px; resize: none; -webkit-appearance: none; appearance: none; }
+textarea:focus, input:focus { border-color: var(--accent); outline: none; }
+textarea::placeholder, input::placeholder { color: var(--weak); }
+.hint { font-size: 13.5px; color: var(--weak); }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; }
+.tile { border: 0; background: var(--soft); border-radius: 12px; padding: 10px 14px; font: 700 16px var(--en); transition: transform .1s; }
+.tile:active { transform: scale(.94); }
+.tiles.answer { padding: 12px; border-radius: 16px; background: var(--soft); min-height: 68px; }
+.tiles.answer .tile { background: var(--card); }
+.diff span { padding: 1px 3px; border-radius: 5px; }
+.diff .miss { background: var(--bad-bg); color: var(--bad); }
+.diff .ok { color: var(--good); }
+/* 목록 줄 */
+.list { display: flex; flex-direction: column; }
+.li { display: flex; align-items: center; gap: 14px; padding: 11px 0; border: 0; background: none; text-align: left; width: 100%; transition: opacity .12s; }
+.li:active { opacity: .55; }
+.ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); color: var(--c, var(--accent)); font: 800 16px var(--en); }
+.ic svg { width: 22px; height: 22px; fill: currentColor; }
+.li .t { flex: 1; min-width: 0; }
+.li .t b { display: block; font-weight: 700; font-size: 16.5px; }
+.li .t span { font-size: 13.5px; color: var(--weak); }
+.li .r { font-size: 14px; color: var(--weak); font-weight: 600; display: flex; align-items: center; gap: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.li .chev svg { width: 18px; height: 18px; }
+.li.done .ic { background: var(--good-bg); color: var(--good); }
+.li.done .t b { color: var(--weak); }
+.ring { position: relative; width: 64px; height: 64px; flex: none; }
+.ring svg { width: 100%; height: 100%; } .ring circle { fill: none; stroke-width: 7; }
+.ring .bg { stroke: var(--soft); } .ring .fg { stroke: var(--accent); stroke-linecap: round; }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wk { display: flex; flex-direction: column; gap: 8px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.day { aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--soft); font-weight: 700; font-size: 14px; color: var(--sub); display: grid; place-items: center; padding: 0; font-variant-numeric: tabular-nums; }
+.day.done { background: var(--good-bg); color: var(--good); }
+.day.part { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.day.now { background: var(--accent); color: var(--accent-ink); }
+.tabs { display: flex; background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.tab { flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; color: var(--weak); padding: 6px 0; }
+.tab svg { width: 24px; height: 24px; fill: currentColor; } .tab.on { color: var(--ink); }
+/* 끝 화면, 기록 */
+.donebox { align-items: center; text-align: center; padding: 34px 20px 28px; gap: 10px; }
+.check { width: 84px; height: 84px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; animation: pop .45s cubic-bezier(.2, .9, .3, 1.3) both; margin-bottom: 6px; }
+.check svg { width: 44px; height: 44px; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .4s .25s ease-out forwards; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--card); border-radius: 20px; padding: 16px 14px; }
+.stat b { font-size: 21px; font-weight: 800; display: block; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--weak); font-weight: 600; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 132px; }
+.bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bars .b em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--weak); font-variant-numeric: tabular-nums; }
+.bars .b i { width: 100%; max-width: 30px; border-radius: 8px; background: var(--line); min-height: 6px; }
+.bars .b.hit i { background: var(--accent); } .bars .b.some i { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.bars .b span { font-size: 12.5px; color: var(--weak); font-weight: 600; } .bars .b.today span { color: var(--ink); font-weight: 800; }
+.stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--soft); }
+.stack i { display: block; height: 100%; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--sub); font-weight: 600; }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.pb { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
+.pb:first-child { border-top: 0; }
+.pb .t { flex: 1; min-width: 0; border: 0; background: none; text-align: left; padding: 12px 0; }
+.pb .t b { display: block; font: 600 16.5px/1.35 var(--en); overflow-wrap: anywhere; } .pb .t span { font-size: 14px; color: var(--sub); }
+.pb .t:active { opacity: .55; }
+/* 읽기 */
+.doc { font-family: var(--en); font-size: 16.5px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px; }
+.doc .ln { padding: 8px 10px; border-radius: 12px; border: 0; background: none; text-align: left; width: 100%; }
+.doc .ln b { font-weight: 700; color: var(--accent); }
+.doc .ln .k { display: block; font: 14.5px/1.5 var(--ko); color: var(--sub); margin-top: 2px; }
+.doc .ln.on { background: var(--tint); }
+.gloss { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14.5px; }
+.gloss b { font: 700 14.5px var(--en); }
+/* 대화 */
+.bubble { max-width: 88%; padding: 12px 15px; border-radius: 20px 20px 20px 6px; background: var(--card); align-self: flex-start; }
+.bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-radius: 20px 20px 6px 20px; }
+.bubble .who { font-weight: 700; font-size: 12px; color: var(--weak); display: block; margin-bottom: 2px; }
+.toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 16px; border-radius: 14px; font-size: 14.5px; font-weight: 600; z-index: 9; max-width: 86%; animation: pop .25s both; }
+.seg { display: inline-flex; background: var(--soft); border-radius: 12px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 7px 12px; font-weight: 700; font-size: 13.5px; border-radius: 9px; color: var(--weak); }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+main > .row > .seg, main > .seg { background: var(--line); }
+h2 { font-size: 20px; font-weight: 800; line-height: 1.35; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .check svg { stroke-dashoffset: 0; } }
+
+/* ---------- 팟캐스트 ---------- */
+.pod-now { min-height: 250px; justify-content: center; gap: 10px; transition: background .25s; }
+.pod-now.say { background: var(--tint); }
+.pod-now .who { font-size: 13px; font-weight: 800; color: var(--accent); }
+.pod-now .en { font-size: 25px; font-weight: 800; line-height: 1.25; }
+.pod-now .en.dim { color: var(--weak); font-weight: 700; font-size: 21px; }
+.pod-now .kt { font-size: 18px; line-height: 1.5; color: var(--sub); }
+.pod-now.say .kt, .pod-now.host .kt { font-size: 21px; font-weight: 700; color: var(--ink); }
+.turn { align-self: flex-start; background: var(--accent); color: var(--accent-ink); font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.scrub { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
+.times { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--weak); font-variant-numeric: tabular-nums; }
+.chaps { display: flex; flex: none; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; } .chaps::-webkit-scrollbar { display: none; }
+.chaps button { flex: none; border: 0; background: var(--soft); color: var(--sub); font: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 13px; border-radius: 999px; }
+.chaps button.on { background: var(--ink); color: var(--card); }
+.soon { display: flex; gap: 12px; padding: 9px 0; color: var(--weak); font-size: 14.5px; } .soon b { width: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="app"><main><p class="ko">불러오는 중…</p></main></div>
+<audio id="au" preload="auto"></audio>
+<script>
+"use strict";
+/* ---------- 작은 도구 ---------- */
+const $app = document.getElementById('app'), au = document.getElementById('au');
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(9)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pad = n => String(n).padStart(2, '0');
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+let toastT;
+function toast(msg) { document.querySelector('.toast')?.remove(); const t = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', stop: '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>', back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', chev: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', check: '<svg viewBox="0 0 24 24"><path d="M9.2 16.6 4.9 12.3l-1.6 1.6 5.9 5.9L21 8l-1.6-1.6z"/></svg>', home: '<svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>', book: '<svg viewBox="0 0 24 24"><path d="M5 4h9a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zm3 13a1 1 0 0 0 0 2h8v-2z"/></svg>', chart: '<svg viewBox="0 0 24 24"><path d="M5 13h3v7H5zm5.5-6h3v13h-3zM16 10h3v10h-3z"/></svg>', star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>', fire: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 4.5 4.5 9a4.5 4.5 0 0 1-9 0c0-1.200.4-2.300 1.100-3.200.1 1.300.9 2 1.600 2C10 8.500 10.500 5.500 12 3z"/></svg>', refresh: '<svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.600 4.700l1.900.7A5 5 0 1 0 12 7v3L7.500 6 12 2z"/></svg>', bubble: '<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>', pen: '<svg viewBox="0 0 24 24"><path d="M4 17.300V20h2.700L17.800 8.900l-2.700-2.700zM19.700 7a1 1 0 0 0 0-1.400l-1.300-1.300a1 1 0 0 0-1.400 0l-1.100 1.100 2.700 2.700z"/></svg>', ear: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0-8 8v6a2 2 0 0 0 2 2h2v-7H6v-1a6 6 0 0 1 12 0v1h-2v7h2a2 2 0 0 0 2-2v-6a8 8 0 0 0-8-8z"/></svg>', doc: '<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 9v2h8v-2zm0 4v2h6v-2z"/></svg>', mic: '<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 5 5.900V20h2v-3.100A6 6 0 0 0 18 11h-2a4 4 0 0 1-8 0z"/></svg>' };
+
+/* ---------- 데이터와 진도 ---------- */
+const S = { days: {}, pods: [], rate: 1, caps: {}, view: null, run: { ok: 0, n: 0 } };
+const STEPS = [
+  ['review', '복습', '전에 배운 것 다시 꺼내기', 10], ['vocab', '단어', '오늘의 단어 12개', 12], ['phrases', '문장', '입에 붙일 문장 10개', 15],
+  ['grammar', '문법', '한 가지 규칙만', 5], ['listening', '듣기', '실제 대화 듣고 이해하기', 15], ['reading', '읽기', '업무 글 한 편', 8], ['speaking', '말하기', '상황극으로 직접 말하기', 15],
+];
+const REVIEW_STEPS = [['review', '복습 카드', '이번 주 단어와 문장', 20], ['listening', '다시 듣기', '이번 주 대화 두 편', 20], ['speaking', '다시 말하기', '이번 주 상황극 두 편', 25]];
+const isReviewDay = d => d % 7 === 0;
+const stepsOf = d => isReviewDay(d) ? REVIEW_STEPS : STEPS;
+const KEY = 'workenglish.v1';
+let P = { v: 1, ts: 0, done: {}, srs: {}, dates: [], fav: {}, sec: {}, pos: {}, goal: 60, pod: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) P = Object.assign(P, JSON.parse(raw)); } catch (e) {}
+let db = null, dbReady = false, saveT;
+function save() {
+  P.ts = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+  if (db && dbReady) { clearTimeout(saveT); saveT = setTimeout(() => db.doc('state/progress').set({ json: JSON.stringify(P), ts: P.ts }).catch(() => {}), 1500); }
+}
+function markDone(day, step) {
+  (P.done[day] = P.done[day] || {})[step] = 1;
+  const t = today(); if (!P.dates.includes(t)) P.dates.push(t);
+  save();
+}
+const stepDone = (day, step) => !!(P.done[day] && P.done[day][step]);
+const dayDone = day => stepsOf(day).every(s => stepDone(day, s[0]) || (s[0] === 'review' && !isReviewDay(day))); // 평일의 복습 카드는 선택
+const dayStarted = day => !!P.done[day] && Object.keys(P.done[day]).length > 0;
+const currentDay = () => { for (let d = 1; d <= 28; d++) if (!dayDone(d)) return d; return 28; };
+function streak() { let n = 0, t = today(); if (!P.dates.includes(t)) t--; while (P.dates.includes(t)) { n++; t--; } return n; }
+/* 간격 반복: 상자 번호마다 다음 복습까지의 날 수 */
+const GAP = [0, 1, 2, 4, 7, 14];
+function srsAdd(id) { if (!P.srs[id]) { P.srs[id] = [1, today() + 1]; save(); } }
+function srsHit(id, ok) { const cur = P.srs[id] || [0, 0]; const b = ok ? Math.min(5, cur[0] + 1) : 0; P.srs[id] = [b, today() + GAP[b]]; save(); }
+const srsDue = () => Object.keys(P.srs).filter(id => P.srs[id][1] <= today());
+function item(id) { // "v:3:5" → 그 단어, "p:3:2" → 그 문장
+  const [t, d, i] = id.split(':'), day = S.days[d]; if (!day) return null;
+  const x = t === 'v' ? day.vocab[i] : day.phrases[i]; return x ? { t, day: +d, i: +i, x, clip: t + i } : null;
+}
+
+/* ---------- 소리 ---------- */
+const urls = {}; let tok = 0;
+async function loadAudio(day) {
+  if (!urls[day]) { const r = await fetch('audio/d' + pad(day) + '.mp3'); if (!r.ok) throw new Error('audio'); urls[day] = URL.createObjectURL(await r.blob()); }
+  return urls[day];
+}
+function prime(day) { loadAudio(day).then(u => { if (au.dataset.day != day) { au.dataset.day = day; au.src = u; au.load(); } }).catch(() => {}); }
+function stopAudio() { tok++; try { au.pause(); } catch (e) {} }
+/* 아이폰은 손가락이 닿은 순간에 튼 적이 있는 플레이어만 나중에 혼자 틀 수 있다. 첫 터치 때 무음으로 한 번 열어 둔다. */
+document.addEventListener('pointerdown', () => {
+  const t0 = tok;
+  try {
+    if (!au.getAttribute('src')) au.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+    au.muted = true;
+    const p = au.play();
+    const end = () => { if (tok === t0) { try { au.pause(); } catch (e) {} } au.muted = false; };
+    if (p && p.then) p.then(end, () => { au.muted = false; }); else end();
+  } catch (e) { au.muted = false; }
+}, { once: true, capture: true });
+/* day의 clip a부터 b까지 이어서 튼다. 끝나면 true. */
+function playClip(day, a, b, rate) {
+  const idx = S.days[day] && S.days[day].audio; const my = ++tok;
+  if (!idx || !idx[a]) return Promise.resolve(false);
+  const st = idx[a][0], en = idx[b || a][1];
+  return new Promise(async res => {
+    let url; try { url = await loadAudio(day); } catch (e) { toast('소리를 불러오지 못했어요. 연결을 확인해 주세요.'); return res(false); }
+    if (my !== tok) return res(false);
+    const go = () => {
+      if (my !== tok) return res(false);
+      au.muted = false; au.playbackRate = rate || S.rate; try { au.currentTime = Math.max(0, st - 0.04); } catch (e) {}
+      const p = au.play(); if (p && p.catch) p.catch(() => { if (my === tok) { toast('재생 버튼을 한 번 눌러 주세요.'); res(false); } });
+      let stuck = 0;
+      const tick = () => {
+        if (my !== tok) return res(false);
+        if (au.currentTime >= en + 0.1 || au.ended) { au.pause(); return res(true); }
+        if (au.paused) { if (++stuck > 120) return res(false); } else stuck = 0;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    if (au.dataset.day != day) { au.dataset.day = day; au.src = url; au.addEventListener('loadedmetadata', go, { once: true }); au.load(); } else go();
+  });
+}
+function playBtn(day, a, b, opts) {
+  const btn = h('button', { class: 'play', 'aria-label': '듣기', html: ICON.play });
+  btn.onclick = async () => {
+    if (btn.classList.contains('on')) { stopAudio(); return; }
+    document.querySelectorAll('.play.on').forEach(x => { x.classList.remove('on'); x.innerHTML = ICON.play; });
+    btn.classList.add('on'); btn.innerHTML = ICON.stop;
+    await playClip(day, a, b, opts && opts.rate);
+    btn.classList.remove('on'); btn.innerHTML = ICON.play;
+  };
+  return btn;
+}
+function rateToggle() {
+  const mk = (r, t) => h('button', { class: S.rate === r ? 'on' : '', onclick: e => { S.rate = r; e.target.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); } }, t);
+  return h('div', { class: 'seg', role: 'group', 'aria-label': '재생 속도' }, mk(0.75, '느리게'), mk(1, '보통'));
+}
+
+/* ---------- 답 비교 ---------- */
+function norm(s) { // 소문자, 구두점 제거, 줄임말은 풀어서 비교한다 (I'm = I am)
+  s = s.toLowerCase().replace(/[’‘]/g, "'").replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/\bcannot\b/g, 'can not').replace(/n't\b/g, ' not')
+    .replace(/'ll\b/g, ' will').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/\bi'm\b/g, 'i am').replace(/\blet's\b/g, 'let us').replace(/'d\b/g, ' would')
+    .replace(/\b(it|that|what|there|here|he|she|who|where|how)'s\b/g, '$1 is').replace(/\bokay\b/g, 'ok').replace(/[^a-z0-9' ]+/g, ' ');
+  return s.split(' ').filter(Boolean);
+}
+function compare(target, said) { // 목표 문장 단어별로 맞았는지
+  const a = norm(target), b = norm(said), n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { hit[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return { score: n ? L[0][0] / n : 0, words: target.split(/\s+/), hit };
+}
+function diffView(target, said) { // 원래 표기 그대로 보여 주되 맞은 단어와 빠진 단어를 색으로 나눈다
+  const c = compare(target, said), box = h('div', { class: 'en sm diff' }); let k = 0;
+  for (const w of c.words) { const n = norm(w).length; let ok = true; for (let q = 0; q < n; q++) if (!c.hit[k++]) ok = false; box.append(h('span', { class: ok ? 'ok' : 'miss' }, w), ' '); }
+  return { el: box, score: c.score };
+}
+
+/* ---------- 클로드 기능(있으면 켠다) ---------- */
+async function initCaps() {
+  if (!window.claude || !window.claude.use) return;
+  const get = n => Promise.race([window.claude.use(n), new Promise(r => setTimeout(() => r(null), 60000))]).catch(() => null);
+  get('sample').then(x => { S.caps.sample = x; });
+  get('tts').then(x => { S.caps.tts = x; });
+  get('dictation').then(x => { S.caps.dictation = x; });
+  get('db').then(async x => {
+    if (!x) return; db = x;
+    try {
+      const snap = await x.doc('state/progress').get();
+      if (snap.exists) { const d = snap.data(); if (d && d.ts > P.ts) { P = Object.assign(P, JSON.parse(d.json)); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} if (S.view === 'home') home(); } }
+      if (snap.exists || !(snap.metadata && snap.metadata.fromCache)) { dbReady = true; if (P.ts) save(); }
+    } catch (e) {}
+  });
+}
+async function ask(input, onText) {
+  const s = S.caps.sample; if (!s) return null;
+  try { const r = await s(input, { modelTier: 'quick', cache: false, onText: onText ? (o => onText(o.text)) : undefined }); return r.text; }
+  catch (e) { if (e && e.code === 'not_granted') S.caps.sample = null; return null; }
+}
+function sayTTS(text, voice) { const t = S.caps.tts; if (!t) return; t.speak(text, { language: 'en', rate: S.rate < 1 ? 0.85 : 1, voice }).catch(() => {}); }
+/* 말로 답하는 입력칸. 폰에서는 키보드의 마이크 버튼으로 말하면 글자로 들어온다. */
+function answerBox(placeholder) {
+  const ta = h('textarea', { id: 'ans', rows: 2, placeholder: placeholder || '영어로 말하거나 쓰세요', autocapitalize: 'sentences', autocomplete: 'off', lang: 'en', spellcheck: 'false' });
+  const wrap = h('div', { class: 'row', style: 'align-items:stretch' }, ta);
+  const d = S.caps.dictation;
+  if (d) {
+    const mic = h('button', { class: 'btn ghost small', type: 'button' }, '말하기');
+    let base = '';
+    try { d.onPartial(({ text }) => { ta.value = (base + ' ' + text).trim(); }); d.onFinal(({ text }) => { base = (base + ' ' + text).trim(); ta.value = base; }); d.onState(({ state }) => { mic.textContent = state === 'listening' ? '멈추기' : '말하기'; }); } catch (e) {}
+    mic.onclick = () => { if (mic.textContent === '멈추기') { d.stop().catch(() => {}); return; } base = ta.value.trim(); stopAudio(); d.start().catch(e => { if (e && e.code === 'not_granted') { mic.hidden = true; S.caps.dictation = null; } }); };
+    wrap.append(mic);
+  }
+  const SRec = !window.claude && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const out = { ta, spoke: false };
+  if (!d && SRec) {
+    const mic = h('button', { class: 'btn ghost small', type: 'button' }, '말하기'); let rec = null, base = '';
+    mic.onclick = () => {
+      if (rec) { try { rec.stop(); } catch (e) {} return; }
+      stopAudio(); base = ta.value.trim(); out.spoke = true;
+      try {
+        rec = new SRec(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false;
+        rec.onresult = ev => { let t = ''; for (const r of ev.results) t += r[0].transcript; ta.value = (base + ' ' + t).trim(); };
+        rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('마이크 권한을 허용해 주세요.'); else if (ev.error === 'no-speech') toast('소리가 안 들렸어요. 다시 눌러 말해 주세요.'); };
+        rec.onend = () => { rec = null; mic.textContent = '말하기'; };
+        rec.start(); mic.textContent = '멈추기';
+      } catch (e) { rec = null; mic.textContent = '말하기'; }
+    };
+    wrap.append(mic);
+  }
+  const hint = h('p', { class: 'hint' }, d || SRec ? '말하기 버튼을 누르고 영어로 말하거나 직접 쓰세요.' : '칸을 누른 뒤 키보드의 마이크 버튼을 누르고 영어로 말하면 글자로 들어와요. 키보드 언어는 English로.');
+  out.el = h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, wrap, hint); return out;
+}
+
+/* ---------- 화면 틀 ---------- */
+let lastKey = '', lastProg = 0;
+function frame({ title, chip, progress, body, foot, back, tab }) {
+  stopAudio();
+  const key = title + '|' + (chip || '') + '|' + (tab || ''), same = key === lastKey; lastKey = key;
+  const step = progress != null, pct = step ? Math.round(progress * 100) : 0;
+  const fill = step && h('i', { style: 'width:' + Math.min(lastProg, pct) + '%' });
+  const top = !tab && h('div', { class: 'top' }, back && h('button', { class: 'back', 'aria-label': '뒤로', onclick: back, html: ICON.back }),
+    step ? h('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill) : h('h1', null, title), chip && h('span', { class: 'chip' }, chip));
+  const main = h('main', { class: (same ? 'still ' : '') + (tab ? 'tabbed' : '') }, step && h('div', { class: 'eyebrow' }, title), body);
+  $app.replaceChildren(...[top, main, foot && h('div', { class: 'foot' }, h('div', { class: 'btns' }, foot)), tab && tabbar(tab)].filter(Boolean));
+  if (step) { requestAnimationFrame(() => { fill.style.width = pct + '%'; }); lastProg = pct; } else lastProg = 0;
+}
+const btn = (label, fn, cls) => h('button', { class: 'btn ' + (cls || ''), onclick: fn }, label);
+function tabbar(cur) {
+  const t = (id, label, ic, fn) => h('button', { class: 'tab' + (cur === id ? ' on' : ''), 'aria-current': cur === id ? 'page' : null, onclick: fn }, h('span', { html: ic, style: 'display:grid' }), label);
+  return h('nav', { class: 'tabs', 'aria-label': '메뉴' }, t('home', '홈', ICON.home, home), t('pod', '출퇴근', ICON.ear, podList), t('book', '표현집', ICON.book, phrasebook), t('stats', '기록', ICON.chart, stats));
+}
+/* 답을 고른 뒤 아래 버튼 위로 올라오는 결과 띠 */
+function feedback(ok, text) {
+  const f = $app.querySelector('.foot'); if (!f) return;
+  f.querySelector('.fb')?.remove(); f.classList.remove('good', 'bad'); f.classList.add(ok ? 'good' : 'bad');
+  f.prepend(h('div', { class: 'fb ' + (ok ? 'good' : 'bad'), role: 'status' }, ok ? '정답이에요' : '아쉬워요', text && h('small', null, text)));
+  try { if (navigator.vibrate) navigator.vibrate(ok ? 12 : [20, 40, 20]); } catch (e) {}
+}
+function seg(opts, cur, pick, label) {
+  const box = h('div', { class: 'seg', role: 'group', 'aria-label': label });
+  opts.forEach(([v, t]) => box.append(h('button', { class: v === cur ? 'on' : '', onclick: e => { box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); pick(v); } }, t)));
+  return box;
+}
+function favBtn(id) {
+  const b = h('button', { class: 'star' + (P.fav[id] ? ' on' : ''), 'aria-label': '저장', 'aria-pressed': P.fav[id] ? 'true' : 'false', html: ICON.star });
+  b.onclick = e => { e.stopPropagation(); if (P.fav[id]) delete P.fav[id]; else P.fav[id] = 1; b.classList.toggle('on', !!P.fav[id]); b.setAttribute('aria-pressed', P.fav[id] ? 'true' : 'false'); save(); if (P.fav[id]) toast('표현집에 저장했어요.'); };
+  return b;
+}
+const li = (ic, c, title, sub, right, fn, cls) => h('button', { class: 'li ' + (cls || ''), onclick: fn }, h('span', { class: 'ic', style: '--c:' + c, html: ic }), h('span', { class: 't' }, h('b', null, title), sub && h('span', null, sub)), h('span', { class: 'r' }, right, h('span', { class: 'chev', html: ICON.chev })));
+const STEP_IC = { review: [ICON.refresh, '#f08c00'], vocab: ['Aa', '#3182f6'], phrases: [ICON.bubble, '#03a765'], grammar: [ICON.pen, '#8b5cf6'], listening: [ICON.ear, '#0aa2c0'], reading: [ICON.doc, '#e64980'], speaking: [ICON.mic, '#e9404d'] };
+function ring(p, label) {
+  const r = 26, c = 2 * Math.PI * r;
+  return h('div', { class: 'ring', html: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + r + '" class="bg"/><circle cx="32" cy="32" r="' + r + '" class="fg" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.max(0, Math.min(1, p)))) + '" transform="rotate(-90 32 32)"/></svg><b>' + label + '</b>' });
+}
+
+/* ---------- 공부한 시간 ---------- */
+let lastTouch = Date.now(), unsaved = 0;
+document.addEventListener('pointerdown', () => { lastTouch = Date.now(); }, true);
+setInterval(() => {
+  if (document.hidden || (S.view !== 'step' && S.view !== 'flow')) return; // 팟캐스트는 재생된 시간으로 따로 센다
+  if (Date.now() - lastTouch > 120000 && au.paused) return; // 2분 넘게 손도 소리도 없으면 세지 않는다
+  const t = today(); P.sec[t] = (P.sec[t] || 0) + 10; unsaved += 10;
+  if (unsaved >= 60) { unsaved = 0; save(); }
+}, 10000);
+const minOf = t => Math.round((P.sec[t] || 0) / 60);
+
+/* ---------- 홈 ---------- */
+const WEEK_NAMES = ['1주 생존', '2주 회의', '3주 개발', '4주 리드'];
+function dayTitle(d) { return isReviewDay(d) ? (d === 28 ? '최종 리허설' : (d / 7) + '주차 복습') : (S.days[d] ? S.days[d].title_ko : ''); }
+const skipReview = (d, s) => s[0] === 'review' && !isReviewDay(d) && srsDue().length === 0 && !stepDone(d, 'review');
+const leftSteps = d => stepsOf(d).filter(s => !stepDone(d, s[0]) && !skipReview(d, s) && !(s[0] === 'review' && !isReviewDay(d) && dayDone(d)));
+function home() {
+  S.view = 'home';
+  const cur = currentDay(), steps = stepsOf(cur), left = leftSteps(cur), doneN = steps.filter(s => stepDone(cur, s[0])).length, total = doneN + left.length;
+  const due = srsDue().length, st = streak(), mins = minOf(today()), leftMin = left.reduce((a, s) => a + s[3], 0);
+  const plan = WEEK_NAMES.map((name, w) => h('div', { class: 'wk' }, h('span', { class: 'label' }, name),
+    h('div', { class: 'week' }, Array.from({ length: 7 }, (_, i) => { const d = w * 7 + i + 1; return h('button', { class: 'day' + (dayDone(d) ? ' done' : d === cur ? ' now' : dayStarted(d) ? ' part' : ''), 'aria-label': d + '일차 ' + dayTitle(d), onclick: () => dayView(d) }, isReviewDay(d) ? '복습' : d); }))));
+  frame({
+    title: '홈', tab: 'home',
+    body: [
+      h('div', { class: 'row', style: 'justify-content:space-between;padding:0 2px' }, h('span', { class: 'brand' }, '4주 업무 영어'), h('span', { class: 'pill' + (st ? ' hot' : '') }, h('span', { html: ICON.fire, style: 'display:grid' }), st ? st + '일 연속' : '오늘 시작해요')),
+      h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, 'Day ' + cur + ' · ' + WEEK_NAMES[Math.floor((cur - 1) / 7)]), h('h1', { class: 'h1' }, dayTitle(cur)), h('p', { class: 'ko' }, isReviewDay(cur) ? '새 내용 없이 이번 주에 배운 것을 다시 꺼내는 날이에요.' : S.days[cur] ? S.days[cur].goal_ko : '')),
+      h('div', { class: 'card' },
+        h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:16px' }, ring(total ? doneN / total : 1, doneN + '/' + total),
+          h('div', null, h('div', { class: 'strong' }, !left.length ? '오늘 학습을 마쳤어요' : doneN ? left.length + '단계 남았어요' : '오늘은 ' + total + '단계, 약 ' + leftMin + '분'),
+            h('div', { class: 'ko' }, left.length ? '다음은 ' + left[0][1] + (mins ? ' · 오늘 ' + mins + '분 공부' : '') : '오늘 ' + mins + '분 공부했어요'))),
+        btn(!left.length ? '다시 보기' : doneN ? '이어서 하기' : '오늘 학습 시작', () => dayView(cur), left.length ? '' : 'ghost')),
+      h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px;gap:0' },
+        due > 0 && li(ICON.refresh, '#f08c00', '복습할 카드 ' + due + '개', '잊기 전에 한 번 더 꺼내요', '', () => runReview(null, shuffle(srsDue()).slice(0, 30))),
+        S.pods.length > 0 && li(ICON.ear, '#3182f6', '출퇴근 팟캐스트', '30분 동안 듣고 따라 말해요', '', podList),
+        li(ICON.ear, '#0aa2c0', '흘려듣기', '이동 중에 오늘 문장을 틀어 두세요', '', () => flow(cur)),
+        li(ICON.mic, '#e9404d', '클로드와 말로 연습', '음성 대화용 지시문을 복사해요', '', () => copyVoicePrompt(cur))),
+      h('div', { class: 'card', style: 'gap:16px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', null, '4주 계획'), h('span', { class: 'label' }, '끝낸 날 ' + Array.from({ length: 28 }, (_, i) => i + 1).filter(dayDone).length + ' / 28')), plan),
+    ],
+  });
+}
+function voicePrompt(d) {
+  const src = isReviewDay(d) ? S.days[d - 1] : S.days[d]; if (!src) return '';
+  return `You are my English speaking coach. I am a Korean tech lead (software engineer) and my English is beginner level (CEFR A1-A2). I will work in English on a global team soon.\n\nToday's topic: ${src.title_en}.\nRole-play: ${src.speaking.situation_ko}\nYou play ${src.speaking.partner.name}. Start the role-play right away with one short line.\n\nRules:\n- Speak slowly in short, simple sentences (one or two at a time). Always end with a question so I speak more than you.\n- Help me use these phrases: ${src.phrases.map(p => p.en).join(' / ')}\n- When I make a mistake, correct only one thing, kindly. First give me a hint so I can fix it myself, then ask me to say the full sentence again.\n- If I am stuck or speak Korean, tell me how to say it in English and have me repeat it. Explain in Korean in one short sentence only when needed.\n- After about 10 minutes, or when I say "done", give me a short summary in Korean: 3 corrections (what I said → better sentence) and 3 phrases to review.`;
+}
+async function copyVoicePrompt(d) {
+  const text = voicePrompt(d);
+  try { await navigator.clipboard.writeText(text); toast('복사했어요. 클로드 새 대화에 붙여 넣고 음성 버튼을 누르세요.'); }
+  catch (e) { frame({ title: '음성 대화 지시문', back: home, body: [h('p', { class: 'ko' }, '아래 글을 길게 눌러 전체 선택한 뒤 복사하세요. 클로드 새 대화에 붙여 넣고 음성 버튼을 누르면 돼요.'), h('textarea', { id: 'vp', rows: 16, readonly: true }, text)] }); }
+}
+
+/* ---------- 하루 화면 ---------- */
+function dayView(d) {
+  S.view = 'day';
+  const review = isReviewDay(d);
+  if (!review && !S.days[d]) return toast('이 날의 내용이 아직 없어요.');
+  if (!review) prime(d);
+  const steps = stepsOf(d), total = steps.reduce((a, s) => a + s[3], 0), next = leftSteps(d)[0];
+  const list = h('div', { class: 'list' }, steps.map(s => { const ok = stepDone(d, s[0]), ic = STEP_IC[s[0]];
+    return li(ok ? ICON.check : ic[0], ic[1], s[1], skipReview(d, s) ? '복습할 카드가 아직 없어요' : s[2], ok ? '완료' : s[3] + '분', () => runStep(d, s[0]), ok ? 'done' : ''); }));
+  frame({
+    title: 'Day ' + d, chip: '약 ' + total + '분', back: home,
+    body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, WEEK_NAMES[Math.floor((d - 1) / 7)]), h('h1', { class: 'h1' }, dayTitle(d)), h('p', { class: 'ko' }, review ? '새 내용 없이 이번 주에 배운 것을 다시 꺼내는 날이에요.' : S.days[d].goal_ko)),
+      h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px' }, list)],
+    foot: next ? btn(next[1] + ' 시작', () => runStep(d, next[0])) : btn('홈으로', home, 'ghost'),
+  });
+}
+function weekDays(d) { const w = Math.floor((d - 1) / 7) * 7; return [1, 2, 3, 4, 5, 6].map(i => w + i).filter(x => S.days[x]); }
+function runStep(d, step) {
+  S.view = 'step'; S.run = { ok: 0, n: 0 };
+  const done = () => { markDone(d, step); finishStep(d, step); };
+  if (isReviewDay(d)) {
+    const wd = weekDays(d);
+    if (step === 'review') { const ids = []; for (const x of wd) { for (let i = 0; i < 12; i++) ids.push('v:' + x + ':' + i); for (let i = 0; i < 10; i++) ids.push('p:' + x + ':' + i); } const weak = ids.filter(id => !P.srs[id] || P.srs[id][0] <= 2); return runReview(d, shuffle(weak.length >= 20 ? weak : ids).slice(0, 40), done); }
+    const picks = shuffle(wd).slice(0, 2);
+    if (step === 'listening') return chain(picks.map(x => fin => runListening(x, fin, d)), done);
+    if (step === 'speaking') return chain(picks.map(x => fin => runSpeaking(x, fin, d)), done);
+  }
+  if (step === 'review') { const ids = srsDue(); if (!ids.length) { S.view = 'day'; toast('복습할 카드가 아직 없어요.'); return; } return runReview(d, shuffle(ids).slice(0, 30), done); }
+  ({ vocab: runVocab, phrases: runPhrases, grammar: runGrammar, listening: runListening, reading: runReading, speaking: runSpeaking })[step](d, done, d);
+}
+function chain(fns, done) { let i = 0; const next = () => { if (i >= fns.length) return done(); fns[i++](next); }; next(); }
+function finishStep(d, step) {
+  S.view = 'day'; save();
+  const all = dayDone(d), name = stepsOf(d).find(s => s[0] === step)[1], order = stepsOf(d).map(s => s[0]), left = leftSteps(d), next = left.find(s => order.indexOf(s[0]) > order.indexOf(step)) || left[0], run = S.run || { n: 0 };
+  frame({
+    title: 'Day ' + d, back: () => dayView(d),
+    body: [h('div', { class: 'card donebox' }, h('div', { class: 'check', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+      h('h1', { class: 'h1' }, all ? 'Day ' + d + ' 완료!' : name + ' 끝!'),
+      h('p', { class: 'ko' }, all ? (d < 28 ? '오늘 배운 단어와 문장은 내일 복습에 다시 나와요.' : '4주 과정을 끝냈어요. 복습 카드와 표현집은 계속 쓸 수 있어요.') : next ? '좋아요. 다음은 ' + next[1] + '예요.' : '남은 단계가 없어요.')),
+      h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', null, run.n ? run.ok + '/' + run.n : '완료'), h('span', null, run.n ? '맞힌 문제' : name)), h('div', { class: 'stat' }, h('b', null, minOf(today()) + '분'), h('span', null, '오늘 공부')), h('div', { class: 'stat' }, h('b', null, streak() + '일'), h('span', null, '연속 학습'))),
+      all && d < 28 && h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px' }, li(ICON.doc, '#3182f6', '내일 · Day ' + (d + 1), dayTitle(d + 1), '', () => dayView(d + 1)))],
+    foot: all || !next ? btn('홈으로', home) : [btn('목록', () => dayView(d), 'ghost'), btn(next[1] + ' 시작', () => runStep(d, next[0]))],
+  });
+}
+
+/* ---------- 공통: 객관식 ---------- */
+function quizCard({ prompt, choices, answer, why, onDone }) {
+  let locked = false;
+  const list = h('div', { class: 'choices' }, choices.map((c, i) => h('button', { class: 'choice', onclick: e => {
+    if (locked) return; locked = true; const ok = i === answer;
+    e.currentTarget.classList.add(ok ? 'right' : 'wrong'); list.children[answer].classList.add('right');
+    if (S.run) { S.run.n++; if (ok) S.run.ok++; }
+    feedback(ok, why || (ok ? '' : '정답: ' + choices[answer]));
+    onDone(ok);
+  } }, c)));
+  return [prompt, list];
+}
+
+/* ---------- 단어 ---------- */
+function runVocab(d, done) {
+  const day = S.days[d], V = day.vocab; let i = Math.min(P.pos['v' + d] || 0, V.length);
+  const learn = () => {
+    if (i >= V.length) return quiz();
+    const v = V[i]; let open = false;
+    const draw = () => frame({
+      title: '단어', chip: (i + 1) + ' / ' + V.length, progress: i / (V.length * 2), back: () => dayView(d),
+      body: [h('div', { class: 'card' }, h('div', { class: 'row', style: 'flex-wrap:nowrap' }, playBtn(d, 'v' + i), h('div', { class: 'en big', style: 'flex:1' }, v.en), favBtn('v:' + d + ':' + i)), open ? [h('p', null, v.ko), h('div', { class: 'row', style: 'align-items:flex-start;flex-wrap:nowrap' }, playBtn(d, 'x' + i), h('div', null, h('div', { class: 'en sm' }, v.ex), h('div', { class: 'ko' }, v.ex_ko)))] : h('p', { class: 'hint' }, '소리를 듣고 뜻을 떠올린 뒤 뜻 보기를 누르세요.')),
+        open && h('p', { class: 'hint' }, '예문을 듣고 소리 내어 두 번 따라 말하세요.')],
+      foot: open ? btn('다음', () => { srsAdd('v:' + d + ':' + i); i++; P.pos['v' + d] = i; save(); learn(); }) : btn('뜻 보기', async () => { open = true; draw(); await playClip(d, 'v' + i); await playClip(d, 'x' + i); }),
+    });
+    draw(); if (i > 0) playClip(d, 'v' + i);
+  };
+  // 확인: 소리만 듣고 뜻 고르기 6문제, 뜻 보고 영어 고르기 6문제
+  const order = shuffle(V.map((_, k) => k)); let q = 0, wrong = 0; const again = new Set();
+  const quiz = () => {
+    if (q >= order.length) { delete P.pos['v' + d]; save(); return done(); }
+    const k = order[q], v = V[k], listen = q < 6;
+    const opts = shuffle([k, ...shuffle(V.map((_, x) => x).filter(x => x !== k)).slice(0, 2)]);
+    let answered = false;
+    frame({
+      title: '단어 확인', chip: (q + 1) + ' / ' + order.length, progress: 0.5 + q / (order.length * 2), back: () => dayView(d),
+      body: quizCard({
+        prompt: h('div', { class: 'card' }, listen ? [h('span', { class: 'label' }, '듣고 뜻 고르기'), h('div', { class: 'row' }, playBtn(d, 'v' + k), h('span', { class: 'hint' }, '다시 들으려면 누르세요'))] : [h('span', { class: 'label' }, '영어로는?'), h('h2', null, v.ko)]),
+        choices: opts.map(x => listen ? V[x].ko : V[x].en), answer: opts.indexOf(k), why: v.en + ' = ' + v.ko,
+        onDone: ok => { answered = true; if (!ok) { wrong++; srsHit('v:' + d + ':' + k, false); if (!again.has(k)) { again.add(k); order.push(k); } } if (!listen) playClip(d, 'v' + k); $app.querySelector('.foot .btn').disabled = false; },
+      }),
+      foot: h('button', { class: 'btn', disabled: true, onclick: () => { if (answered) { q++; quiz(); } } }, '다음'),
+    });
+    if (listen) playClip(d, 'v' + k);
+  };
+  learn();
+}
+
+/* ---------- 문장 ---------- */
+function runPhrases(d, done) {
+  const day = S.days[d], Ph = day.phrases; let i = Math.min(P.pos['p' + d] || 0, Ph.length);
+  const learn = () => {
+    if (i >= Ph.length) return recall();
+    const p = Ph[i];
+    frame({
+      title: '문장', chip: (i + 1) + ' / ' + Ph.length, progress: i / (Ph.length * 2), back: () => dayView(d),
+      body: [h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'label' }, '듣고 따라 말하기'), rateToggle()), h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(d, 'p' + i), h('div', { class: 'en', style: 'flex:1' }, p.en), favBtn('p:' + d + ':' + i)), h('p', { class: 'ko' }, p.ko), h('p', { class: 'tip' }, p.tip_ko)),
+        h('p', { class: 'hint' }, '① 듣기 ② 소리 내어 따라 말하기 ③ 화면을 보지 않고 한 번 더. 세 번 말한 뒤 넘어가세요.')],
+      foot: btn('다음', () => { srsAdd('p:' + d + ':' + i); i++; P.pos['p' + d] = i; save(); learn(); }),
+    });
+    playClip(d, 'p' + i);
+  };
+  const order = shuffle(Ph.map((_, k) => k)); let q = 0;
+  const recall = () => {
+    if (q >= order.length) { delete P.pos['p' + d]; save(); return done(); }
+    const k = order[q], p = Ph[k], box = answerBox(); const out = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    let shown = false;
+    const reveal = () => {
+      if (shown) return next(); shown = true; const said = box.ta.value.trim();
+      const res = said ? diffView(p.en, said) : null;
+      out.replaceChildren(h('div', { class: 'card' }, h('span', { class: 'label' }, '정답'), h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(d, 'p' + k), res ? res.el : h('div', { class: 'en sm' }, p.en)),
+        res ? h('div', { class: 'note ' + (res.score >= 0.85 ? 'good' : 'bad') }, res.score >= 0.85 ? '잘했어요.' : '빨간 단어가 빠졌거나 달라요. 정답을 듣고 소리 내어 다시 말해 보세요.') : h('p', { class: 'hint' }, '입으로 말했다면 정답과 같았는지 스스로 확인하세요.')));
+      if (!res || res.score < 0.85) { const row = h('div', { class: 'row' }, h('button', { class: 'btn ghost small', onclick: () => { srsHit('p:' + d + ':' + k, false); next(); } }, '헷갈렸어요'), h('button', { class: 'btn ghost small', onclick: next }, '알았어요')); out.append(row); } else { foot.textContent = '다음'; }
+      if (!res || res.score < 0.85) foot.hidden = true;
+      playClip(d, 'p' + k);
+    };
+    const next = () => { q++; recall(); };
+    const foot = btn('정답 확인', reveal);
+    frame({ title: '문장 꺼내기', chip: (q + 1) + ' / ' + order.length, progress: 0.5 + q / (order.length * 2), back: () => dayView(d),
+      body: [h('div', { class: 'card' }, h('span', { class: 'label' }, '영어로 말해 보세요'), h('h2', null, p.ko)), box.el, out], foot });
+  };
+  learn();
+}
+
+/* ---------- 문법 ---------- */
+function runGrammar(d, done) {
+  const g = S.days[d].grammar; let q = -1;
+  const step = () => {
+    if (q === -1) return frame({ title: '문법', back: () => dayView(d), progress: 0,
+      body: [h('div', { class: 'card' }, h('h2', null, g.title_ko), h('p', null, g.explain_ko)), h('div', { class: 'card' }, h('span', { class: 'label' }, '예문'), g.examples.map((e, i) => h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(d, 'g' + i), h('div', null, h('div', { class: 'en sm' }, e.en), h('div', { class: 'ko' }, e.ko)))))],
+      foot: btn('문제 풀기', () => { q = 0; step(); }) });
+    if (q >= g.quiz.length) return done();
+    const z = g.quiz[q];
+    frame({ title: '문법', chip: (q + 1) + ' / ' + g.quiz.length, progress: (q + 1) / (g.quiz.length + 1), back: () => dayView(d),
+      body: quizCard({ prompt: h('div', { class: 'card' }, h('span', { class: 'label' }, '빈칸에 들어갈 말'), h('div', { class: 'en' }, z.q)), choices: z.choices, answer: z.answer, why: z.why_ko, onDone: () => { $app.querySelector('.foot .btn').disabled = false; } }),
+      foot: h('button', { class: 'btn', disabled: true, onclick: () => { q++; step(); } }, '다음') });
+  };
+  step();
+}
+
+/* ---------- 듣기 ---------- */
+function runListening(d, done, home_d) {
+  const L = S.days[d].listening, n = L.lines.length, back = () => dayView(home_d); prime(d);
+  const who = l => L.speakers[l.s].name;
+  let listens = 0;
+  const stage1 = () => frame({ title: '듣기', chip: '1 / 4', progress: 0.05, back,
+    body: [h('div', { class: 'card' }, h('span', { class: 'label' }, '자막 없이 듣기'), h('p', null, L.situation_ko), h('p', { class: 'ko' }, Object.values(L.speakers).map(s => s.name + '(' + s.role_ko + ')').join(', ')),
+      h('div', { class: 'row', style: 'justify-content:space-between' }, playBtn(d, 'l0', 'l' + (n - 1)), rateToggle())), h('p', { class: 'hint' }, '다 못 알아들어도 괜찮아요. 누가 무엇을 원하는지만 잡으세요. 두 번 들은 뒤 문제로 가세요.')],
+    foot: btn('문제 풀기', () => quiz(0)) });
+  const quiz = q => {
+    if (q >= L.questions.length) return order(0);
+    const z = L.questions[q];
+    frame({ title: '듣기', chip: '2 / 4', progress: 0.25 + q * 0.08, back,
+      body: [h('div', { class: 'row' }, playBtn(d, 'l0', 'l' + (n - 1)), h('span', { class: 'hint' }, '다시 듣기')), ...quizCard({ prompt: h('div', { class: 'card' }, h('h2', null, z.q_ko)), choices: z.choices_ko, answer: z.answer, onDone: () => { $app.querySelector('.foot .btn').disabled = false; } })],
+      foot: h('button', { class: 'btn', disabled: true, onclick: () => quiz(q + 1) }, '다음') });
+  };
+  // 듣고 단어 순서 맞추기: 4~9단어짜리 줄에서 최대 4개
+  const picks = shuffle(L.lines.map((l, i) => i).filter(i => { const w = L.lines[i].en.split(/\s+/).length; return w >= 4 && w <= 10; })).slice(0, 4);
+  const order = k => {
+    if (k >= picks.length) return script();
+    const li = picks[k], words = L.lines[li].en.split(/\s+/); let chosen = [], pool = shuffle(words.map((w, i) => ({ w, i })));
+    const ans = h('div', { class: 'tiles answer' }), src = h('div', { class: 'tiles' }), note = h('div', { hidden: true }), nextB = h('button', { class: 'btn', disabled: true, onclick: () => order(k + 1) }, '다음');
+    const draw = () => {
+      ans.replaceChildren(...chosen.map((t, ci) => h('button', { class: 'tile', onclick: () => { if (!nextB.disabled) return; pool.push(t); chosen.splice(ci, 1); draw(); } }, t.w)));
+      src.replaceChildren(...pool.map((t, pi) => h('button', { class: 'tile', onclick: () => { chosen.push(t); pool.splice(pi, 1); draw(); check(); } }, t.w)));
+    };
+    const check = () => {
+      if (pool.length) return; const ok = chosen.map(t => t.w).join(' ') === words.join(' ');
+      note.hidden = false; note.className = 'note ' + (ok ? 'good' : 'bad');
+      if (ok) { note.textContent = '맞아요. ' + L.lines[li].ko; nextB.disabled = false; }
+      else { note.textContent = '순서가 달라요. 다시 듣고 고쳐 보세요. 단어를 누르면 내려가요.'; tries++; if (tries >= 2) { giveUp.hidden = false; } }
+    };
+    let tries = 0; const giveUp = h('button', { class: 'btn ghost small', hidden: true, onclick: () => { chosen = words.map((w, i) => ({ w, i })); pool = []; draw(); note.className = 'note'; note.textContent = L.lines[li].ko; nextB.disabled = false; giveUp.hidden = true; } }, '정답 보기');
+    frame({ title: '듣기', chip: '3 / 4', progress: 0.5 + k * 0.06, back,
+      body: [h('div', { class: 'card' }, h('span', { class: 'label' }, '듣고 순서대로 누르기'), h('div', { class: 'row', style: 'justify-content:space-between' }, playBtn(d, 'l' + li), rateToggle()), ans, src), note, giveUp], foot: nextB });
+    draw(); playClip(d, 'l' + li);
+  };
+  const script = () => {
+    const rows = L.lines.map((l, i) => { const b = h('button', { class: 'ln', onclick: async () => { mark(i); await playClip(d, 'l' + i); } }, h('b', null, who(l) + '  '), l.en, h('span', { class: 'k' }, l.ko)); return b; });
+    const mark = i => rows.forEach((r, k) => r.classList.toggle('on', k === i));
+    let running = false;
+    const all = h('button', { class: 'btn ghost small', onclick: async () => { if (running) { running = false; stopAudio(); all.textContent = '처음부터 이어 듣기'; return; } running = true; all.textContent = '멈추기'; for (let i = 0; i < n && running; i++) { mark(i); rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const ok = await playClip(d, 'l' + i); if (!ok) break; } running = false; all.textContent = '처음부터 이어 듣기'; } }, '처음부터 이어 듣기');
+    frame({ title: '듣기', chip: '4 / 4', progress: 0.85, back,
+      body: [h('div', { class: 'row', style: 'justify-content:space-between' }, all, rateToggle()), h('div', { class: 'card doc' }, rows), h('p', { class: 'hint' }, '줄을 누르면 그 줄만 나와요. 한 줄씩 듣고 바로 따라 말하세요(쉐도잉). 전체를 한 번 따라 말하면 끝.')],
+      foot: btn('듣기 끝', done) });
+  };
+  stage1();
+}
+
+/* ---------- 읽기 ---------- */
+const DOC_KIND = { slack: '채팅', email: '메일', pr: 'PR', ticket: '티켓', doc: '문서' };
+function runReading(d, done) {
+  const R = S.days[d].reading, back = () => dayView(d), en = R.en.split('\n'), ko = R.ko.split('\n'); let showKo = false, clip = 0;
+  const lines = en.map((t, i) => ({ t, k: ko[i] || '', clip: t.trim() ? 'r' + (clip++) : null }));
+  const text = () => {
+    const rows = lines.map(l => { if (!l.t.trim()) return h('div', { style: 'height:6px' }); const m = R.type === 'slack' && l.t.match(/^([A-Z][a-z]+):\s*(.*)$/);
+      return h('button', { class: 'ln', onclick: e => { document.querySelectorAll('.doc .ln.on').forEach(x => x.classList.remove('on')); e.currentTarget.classList.add('on'); if (l.clip) playClip(d, l.clip); } }, m ? [h('b', null, m[1] + '  '), m[2]] : l.t, showKo && l.k && h('span', { class: 'k' }, l.k)); });
+    frame({ title: '읽기', chip: DOC_KIND[R.type], progress: 0.1, back,
+      body: [h('div', { class: 'card' }, h('span', { class: 'label' }, R.title), h('div', { class: 'doc' }, rows)),
+        h('div', { class: 'row', style: 'justify-content:space-between' }, h('button', { class: 'btn ghost small', onclick: () => { showKo = !showKo; text(); } }, showKo ? '한국어 숨기기' : '한국어 보기'), rateToggle()),
+        h('div', { class: 'card' }, h('span', { class: 'label' }, '표현'), h('div', { class: 'gloss' }, R.glossary.map(g => [h('b', null, g.en), h('span', { class: 'ko' }, g.ko)]))),
+        h('p', { class: 'hint' }, '먼저 한국어 없이 끝까지 읽으세요. 막히는 줄만 눌러 소리로 듣고, 그래도 모르면 한국어를 켜세요.')],
+      foot: btn('문제 풀기', () => quiz(0)) });
+  };
+  const quiz = q => {
+    if (q >= R.questions.length) return done();
+    const z = R.questions[q];
+    frame({ title: '읽기', chip: (q + 1) + ' / ' + R.questions.length, progress: 0.4 + q * 0.2, back: text,
+      body: quizCard({ prompt: h('div', { class: 'card' }, h('h2', null, z.q_ko)), choices: z.choices_ko, answer: z.answer, onDone: () => { $app.querySelector('.foot .btn').disabled = false; } }),
+      foot: h('button', { class: 'btn', disabled: true, onclick: () => quiz(q + 1) }, '다음') });
+  };
+  text();
+}
+
+/* ---------- 말하기 ---------- */
+function runSpeaking(d, done, home_d) {
+  const Sp = S.days[d].speaking, T = Sp.turns, back = () => dayView(home_d), said = []; prime(d);
+  const intro = () => frame({ title: '말하기', progress: 0, back,
+    body: [h('div', { class: 'card' }, h('span', { class: 'label' }, '상황극'), h('p', null, Sp.situation_ko), h('p', { class: 'ko' }, '상대: ' + Sp.partner.name + ' (' + Sp.partner.role_ko + ')')),
+      h('p', { class: 'hint' }, '상대의 말을 듣고, 힌트를 보고 영어로 답하세요. 틀려도 돼요. 입 밖으로 소리 내는 게 목표예요.')],
+    foot: btn('시작', () => turn(0)) });
+  const turn = i => {
+    if (i >= T.length) return wrap();
+    const t = T[i], box = answerBox(), out = h('div', { style: 'display:flex;flex-direction:column;gap:10px' }); let shown = false, showKo = false;
+    const koEl = h('p', { class: 'ko', hidden: true }, t.partner_ko);
+    const foot = btn('답 확인', async () => {
+      if (shown) return turn(i + 1); shown = true; foot.textContent = i === T.length - 1 ? '마무리' : '다음';
+      const mine = box.ta.value.trim(); said[i] = mine;
+      const fb = h('div', { class: 'note', hidden: true });
+      out.replaceChildren(h('div', { class: 'card' }, h('span', { class: 'label' }, '이렇게 말할 수 있어요'), h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(d, 'm' + i), h('div', null, h('div', { class: 'en sm' }, t.model_en), h('div', { class: 'ko' }, t.model_ko)))), fb,
+        h('p', { class: 'hint' }, '모범 답을 듣고 소리 내어 두 번 따라 말하세요.'));
+      playClip(d, 'm' + i);
+      if (mine && S.caps.sample) {
+        fb.hidden = false; fb.textContent = '클로드가 내 답을 보는 중…';
+        const r = await ask(`You are a kind English coach for a Korean beginner (CEFR A1-A2) who is a software tech lead.\nSituation: ${Sp.situation_ko}\nThe partner said: "${t.partner_en}"\nThe learner wanted to say (Korean hint): ${t.hint_ko}\nA model answer: "${t.model_en}"\nThe learner said (speech-to-text, may contain recognition errors): "${mine}"\n\nReply in Korean, plain text, at most 3 short lines, no markdown:\n1) 통하는지 한마디(통하면 칭찬).\n2) 고칠 것이 있으면 가장 중요한 하나만: 고친 영어 문장을 그대로 써 주고 이유를 한 문장으로. 없으면 생략.\nDo not repeat the model answer if the learner's sentence is already fine.`, txt => { fb.textContent = txt; });
+        if (r) fb.textContent = r; else fb.hidden = true;
+      }
+    });
+    frame({ title: '말하기', chip: (i + 1) + ' / ' + T.length, progress: (i + 0.5) / (T.length + 1), back,
+      body: [h('div', { class: 'card' }, h('span', { class: 'label' }, Sp.partner.name), h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(d, 's' + i), h('div', { class: 'en' }, t.partner_en)), koEl, h('button', { class: 'btn ghost small', style: 'align-self:flex-start', onclick: e => { showKo = !showKo; koEl.hidden = !showKo; e.target.textContent = showKo ? '뜻 숨기기' : '뜻 보기'; } }, '뜻 보기')),
+        h('div', { class: 'card' }, h('span', { class: 'label' }, '내 차례'), h('p', null, t.hint_ko)), box.el, out], foot });
+    playClip(d, 's' + i);
+  };
+  const wrap = () => frame({ title: '말하기', progress: 0.95, back,
+    body: [h('div', { class: 'card' }, h('span', { class: 'label' }, '한 번에 이어서'), h('p', null, '이번에는 화면을 보지 않고 상대 말만 듣고 답해 보세요. 상대 말이 나오면 멈추고 소리 내어 답한 뒤 다음을 누르세요.'),
+      h('div', { class: 'doc' }, T.map((t, i) => h('button', { class: 'ln', onclick: e => { document.querySelectorAll('.doc .ln.on').forEach(x => x.classList.remove('on')); e.currentTarget.classList.add('on'); playClip(d, 's' + i); } }, h('b', null, (i + 1) + '  '), Sp.partner.name + '의 말 듣기', h('span', { class: 'k' }, t.hint_ko))))),
+      S.caps.sample && h('button', { class: 'btn ghost', style: 'flex:none', onclick: () => freeTalk(d, back, done) }, '클로드와 이어서 자유 대화')],
+    foot: btn('말하기 끝', done) });
+  intro();
+}
+/* 클로드와 글·음성으로 이어 가는 자유 대화 (클로드 기능이 있을 때만) */
+function freeTalk(d, back, done) {
+  const day = S.days[d], Sp = day.speaking, msgs = [], log = h('div', { style: 'display:flex;flex-direction:column;gap:8px' }), box = answerBox('영어로 답하세요');
+  const sys = `You are ${Sp.partner.name}, in a role-play that helps a Korean tech lead practise workplace English. Their level is beginner (CEFR A1-A2).\nSituation (in Korean): ${Sp.situation_ko}\nToday's topic: ${day.title_en}. Useful phrases they are learning: ${day.phrases.map(p => p.en).join(' / ')}\n\nFormat of every reply, plain text, no markdown:\nLine 1: stay in character, one or two short simple English sentences, ending with a question.\nLine 2 (only if the learner's last message had a real mistake): start with "TIP: " then, in Korean, the corrected English sentence and a one-sentence reason. Correct only one thing.\nIf the learner writes Korean, line 2 is "TIP: " plus how to say it in English.`;
+  const send = async () => {
+    const text = box.ta.value.trim(); if (!text && msgs.length) return; sendB.disabled = true;
+    if (text) { msgs.push({ role: 'user', content: text }); log.append(h('div', { class: 'bubble me' }, text)); box.ta.value = ''; }
+    else msgs.push({ role: 'user', content: 'Please start the role-play with your first line.' });
+    const b = h('div', { class: 'bubble' }, h('span', { class: 'who' }, Sp.partner.name), h('span', null, '…')); log.append(b); b.scrollIntoView({ block: 'end' });
+    const input = msgs.map((m, i) => i === 0 ? { role: 'user', content: sys + '\n\n' + m.content } : m);
+    const r = await ask(input, t => { b.lastChild.textContent = t; });
+    if (!r) { b.lastChild.textContent = '지금은 클로드에 연결되지 않아요. 잠시 뒤 다시 보내 주세요.'; msgs.pop(); sendB.disabled = false; return; }
+    msgs.push({ role: 'assistant', content: r });
+    const [line, ...rest] = r.split('\n').filter(x => x.trim()); const tip = rest.join(' ').replace(/^TIP:\s*/, '');
+    b.lastChild.textContent = line; if (tip) b.append(h('div', { class: 'tip', style: 'margin-top:6px' }, tip));
+    if (S.caps.tts) { const sp = h('button', { class: 'btn ghost small', style: 'margin-top:6px', onclick: () => sayTTS(line) }, '듣기'); b.append(sp); sayTTS(line); }
+    b.scrollIntoView({ block: 'end' }); sendB.disabled = false;
+  };
+  const sendB = btn('보내기', send);
+  frame({ title: '자유 대화', chip: Sp.partner.name, back: () => runSpeaking(d, done, d), body: [h('p', { class: 'ko' }, Sp.situation_ko), log, box.el], foot: [sendB, btn('끝내기', done, 'ghost')] });
+  send();
+}
+
+/* ---------- 복습 카드 ---------- */
+function runReview(d, ids, done) {
+  const cards = ids.map(item).filter(Boolean); let i = 0; const back = d ? () => dayView(d) : home;
+  if (!cards.length) { toast('복습할 카드가 없어요.'); return; }
+  S.view = 'step'; if (!d) S.run = { ok: 0, n: 0 };
+  const fin = () => { save(); if (done) done(); else home(); };
+  const card = () => {
+    if (i >= cards.length) return fin();
+    const c = cards[i], id = c.t + ':' + c.day + ':' + c.i; let open = false; prime(c.day);
+    const rate = ok => { srsHit(id, ok); i++; card(); };
+    const draw = () => frame({ title: '복습', chip: (i + 1) + ' / ' + cards.length, progress: i / cards.length, back,
+      body: [h('div', { class: 'card' },
+        c.t === 'v' ? [h('span', { class: 'label' }, '무슨 뜻이죠?'), h('div', { class: 'row' }, playBtn(c.day, c.clip), h('div', { class: 'en big' }, c.x.en))] : [h('span', { class: 'label' }, '영어로 말해 보세요'), h('h2', null, c.x.ko)],
+        open && (c.t === 'v' ? [h('p', null, c.x.ko), h('div', { class: 'en sm' }, c.x.ex), h('div', { class: 'ko' }, c.x.ex_ko)] : [h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(c.day, c.clip), h('div', { class: 'en' }, c.x.en))])),
+        !open && h('p', { class: 'hint' }, c.t === 'v' ? '뜻을 떠올린 뒤 확인하세요.' : '소리 내어 말한 뒤 확인하세요.')],
+      foot: open ? [btn('몰랐어요', () => rate(false), 'ghost'), btn('알았어요', () => rate(true))] : btn('확인', () => { open = true; draw(); playClip(c.day, c.clip); }) });
+    draw(); if (c.t === 'v') playClip(c.day, c.clip);
+  };
+  card();
+}
+
+/* ---------- 표현집: 일하다가 필요한 말을 바로 찾는 곳 ---------- */
+const PB = { q: '', kind: 'p', filter: 'all' };
+function pbRow(d, t, i, x) {
+  return h('div', { class: 'pb' }, h('button', { class: 't', 'aria-label': x.en + ' 듣기', onclick: () => playClip(d, t + i) }, h('b', null, x.en), h('span', null, x.ko)), favBtn(t + ':' + d + ':' + i));
+}
+function phrasebook() {
+  S.view = 'book';
+  const listEl = h('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const render = () => {
+    const q = PB.q.trim().toLowerCase(), out = [];
+    for (let d = 1; d <= 28; d++) {
+      const day = S.days[d]; if (!day) continue;
+      const rows = [];
+      (PB.kind === 'p' ? day.phrases : day.vocab).forEach((x, i) => {
+        const id = PB.kind + ':' + d + ':' + i;
+        if (PB.filter === 'fav' && !P.fav[id]) return;
+        if (PB.filter === 'weak' && !(P.srs[id] && P.srs[id][0] === 0)) return;
+        if (q && !(x.en.toLowerCase().includes(q) || x.ko.toLowerCase().includes(q))) return;
+        rows.push(pbRow(d, PB.kind, i, x));
+      });
+      if (rows.length) out.push(h('div', { class: 'card', style: 'padding-bottom:10px;gap:4px' }, h('span', { class: 'label' }, 'Day ' + d + ' · ' + day.title_ko), h('div', null, rows)));
+    }
+    const empty = q ? '찾는 표현이 없어요. 다른 말로 찾아 보세요.' : PB.filter === 'fav' ? '별을 누른 표현이 여기에 모여요.' : '헷갈린 표현이 아직 없어요.';
+    listEl.replaceChildren(...(out.length ? out : [h('p', { class: 'ko', style: 'text-align:center;padding:36px 0' }, empty)]));
+  };
+  frame({
+    title: '표현집', tab: 'book',
+    body: [h('div', { class: 'head' }, h('h1', { class: 'h1' }, '필요한 말을 바로 찾아요'), h('p', { class: 'ko' }, '표현을 누르면 소리가 나와요.')),
+      h('input', { type: 'search', id: 'pbq', placeholder: '한국어나 영어로 찾기 (예: 일정, deadline)', value: PB.q, autocomplete: 'off', 'aria-label': '표현 찾기', oninput: e => { PB.q = e.target.value; render(); } }),
+      h('div', { class: 'row', style: 'justify-content:space-between' }, seg([['p', '문장'], ['v', '단어']], PB.kind, v => { PB.kind = v; render(); }, '종류'), seg([['all', '전체'], ['fav', '저장'], ['weak', '헷갈림']], PB.filter, v => { PB.filter = v; render(); }, '거르기')),
+      listEl],
+  });
+  render();
+}
+
+/* ---------- 기록 ---------- */
+function stats() {
+  S.view = 'stats';
+  const t = today(), goal = P.goal || 60, days = Array.from({ length: 7 }, (_, i) => t - 6 + i), mins = days.map(minOf), mx = Math.max(goal, ...mins);
+  const wd = ['일', '월', '화', '수', '목', '금', '토'], totalMin = Math.round(Object.values(P.sec).reduce((a, b) => a + b, 0) / 60);
+  const ids = Object.keys(P.srs), solid = ids.filter(id => P.srs[id][0] >= 4).length, weakIds = ids.filter(id => P.srs[id][0] === 0), mid = ids.length - solid - weakIds.length;
+  const doneDays = Array.from({ length: 28 }, (_, i) => i + 1).filter(dayDone).length, st = streak();
+  const pct = n => (ids.length ? n / ids.length * 100 : 0) + '%';
+  const weakRows = weakIds.map(item).filter(Boolean).slice(0, 5).map(c => pbRow(c.day, c.t, c.i, c.x));
+  frame({
+    title: '기록', tab: 'stats',
+    body: [h('div', { class: 'head' }, h('h1', { class: 'h1' }, st >= 2 ? st + '일째 이어 가고 있어요' : totalMin ? '꾸준히 쌓이고 있어요' : '첫 학습을 시작해 보세요'), h('p', { class: 'ko' }, '하루 ' + goal + '분을 채우면 막대가 파랗게 바뀌어요.')),
+      h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', null, st + '일'), h('span', null, '연속 학습')), h('div', { class: 'stat' }, h('b', null, totalMin >= 60 ? Math.floor(totalMin / 60) + '시간 ' + (totalMin % 60) + '분' : totalMin + '분'), h('span', null, '총 공부 시간')), h('div', { class: 'stat' }, h('b', null, doneDays + '/28'), h('span', null, '끝낸 날'))),
+      h('div', { class: 'card', style: 'gap:16px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', null, '최근 7일'), seg([[60, '60분'], [75, '75분'], [90, '90분']], goal, v => { P.goal = v; save(); stats(); }, '하루 목표')),
+        h('div', { class: 'bars' }, days.map((d, i) => h('div', { class: 'b' + (mins[i] >= goal ? ' hit' : mins[i] ? ' some' : '') + (d === t ? ' today' : '') }, h('em', null, mins[i] ? mins[i] : ''), h('i', { style: 'height:' + Math.round(mins[i] / mx * 84) + '%' }), h('span', null, wd[new Date(d * 86400000).getUTCDay()]))))),
+      h('div', { class: 'card', style: 'gap:14px' }, h('h2', null, '내 카드 ' + ids.length + '개'),
+        h('div', { class: 'stack' }, h('i', { style: 'width:' + pct(solid) + ';background:var(--good)' }), h('i', { style: 'width:' + pct(mid) + ';background:var(--accent)' }), h('i', { style: 'width:' + pct(weakIds.length) + ';background:var(--bad)' })),
+        h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--good)' }), '익힘 ' + solid), h('span', null, h('i', { style: 'background:var(--accent)' }), '익히는 중 ' + mid), h('span', null, h('i', { style: 'background:var(--bad)' }), '헷갈림 ' + weakIds.length)),
+        ids.length ? h('p', { class: 'hint' }, '복습에서 네 번 이어 맞히면 익힘으로 넘어가요.') : h('p', { class: 'ko' }, '단어와 문장을 배우면 여기에 쌓여요.')),
+      weakRows.length > 0 && h('div', { class: 'card', style: 'gap:6px' }, h('h2', null, '자주 헷갈리는 표현'), h('div', null, weakRows), btn('헷갈리는 것만 복습', () => runReview(null, shuffle(weakIds).slice(0, 30)), 'ghost')),
+    ],
+  });
+}
+
+/* ---------- 흘려듣기: 화면을 안 보고 틀어 두는 반복 재생 ---------- */
+function flow(d) {
+  const src = isReviewDay(d) ? S.days[d - 1] : S.days[d]; if (!src) return;
+  S.view = 'flow'; const dn = src.day; prime(dn);
+  const sets = {
+    p: src.phrases.map((x, i) => ({ clip: 'p' + i, en: x.en, ko: x.ko })),
+    v: src.vocab.flatMap((x, i) => [{ clip: 'v' + i, en: x.en, ko: x.ko }, { clip: 'x' + i, en: x.ex, ko: x.ex_ko }]),
+    l: src.listening.lines.map((x, i) => ({ clip: 'l' + i, en: x.en, ko: src.listening.speakers[x.s].name + ' · ' + x.ko })),
+  };
+  let kind = 'p', i = 0, on = false, run = 0;
+  const enEl = h('div', { class: 'en big', style: 'font-size:27px' }), koEl = h('p', { class: 'ko' }), cnt = h('span', { class: 'label' });
+  const show = () => { const it = sets[kind][i]; enEl.textContent = it.en; koEl.textContent = it.ko; cnt.textContent = (i + 1) + ' / ' + sets[kind].length; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const stop = () => { on = false; run++; stopAudio(); pp.textContent = '재생'; };
+  const loop = async () => {
+    const my = ++run; on = true; pp.textContent = '멈추기';
+    while (on && my === run) {
+      show(); const it = sets[kind][i], a = src.audio[it.clip];
+      for (let k = 0; k < (kind === 'l' ? 1 : 2); k++) {
+        const ok = await playClip(dn, it.clip); if (my !== run) return; if (!ok) return stop();
+        await wait(kind === 'l' ? 500 : Math.min(4500, (a[1] - a[0]) * 1000 + 700)); if (my !== run) return; // 따라 말할 틈
+      }
+      i = (i + 1) % sets[kind].length;
+    }
+  };
+  const move = n => { const was = on; stop(); i = (i + n + sets[kind].length) % sets[kind].length; show(); if (was) loop(); };
+  const pp = btn('재생', () => { if (on) stop(); else loop(); });
+  frame({
+    title: '흘려듣기', back: () => { stop(); home(); },
+    body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, 'Day ' + dn + ' · ' + src.title_ko), h('h1', { class: 'h1' }, '틀어 두고 따라 말해요'), h('p', { class: 'ko' }, '문장마다 두 번 나오고, 사이에 따라 말할 틈이 있어요.')),
+      seg([['p', '문장'], ['v', '단어와 예문'], ['l', '대화']], kind, v => { const was = on; stop(); kind = v; i = 0; show(); if (was) loop(); }, '들을 것'),
+      h('div', { class: 'card', style: 'min-height:210px;justify-content:center' }, cnt, enEl, koEl),
+      h('div', { class: 'row', style: 'justify-content:flex-end' }, rateToggle())],
+    foot: [btn('이전', () => move(-1), 'ghost'), pp, btn('다음', () => move(1), 'ghost')],
+  });
+  show();
+}
+
+/* ---------- 출퇴근 팟캐스트: 틈까지 한 파일이라 화면을 꺼도 이어진다 ---------- */
+const POD_PLAN = ['못 알아들었을 때 되묻기', '생각할 시간 벌기', '회의에서 끼어들기', '자기소개와 가벼운 대화', '스탠드업', '스프린트 플래닝', '일정 추정과 협상', '회고', '일대일 면담', '전체 회의에서 질문하기', 'PR 설명하기', '코드 리뷰 주고받기', '같이 디버깅하기', '장애 대응', '배포와 롤백', '설계 리뷰', '슬랙 답장을 말로 풀기', '일 맡기기', '반대 의견 내기', '우선순위 정하기', '피드백 주기', '다른 팀에 요청하기', '진행 상황 보고', '면접 보기'];
+const mmss = t => Math.floor(t / 60) + ':' + pad(Math.floor(t % 60));
+const SCORES = [[1, '거의 못 함'], [2, '절반쯤'], [3, '대부분'], [4, '전부']];
+function podList() {
+  S.view = 'podlist';
+  const eps = S.pods.map(p => { const st = P.pod[p.n] || {}; const sub = st.done ? '다 들었어요' + (st.score ? ' · 바로 나온 문장: ' + SCORES[st.score - 1][1] : '') : st.t > 5 ? mmss(st.t) + '까지 들었어요' : Math.round(p.dur / 60) + '분 · 말하는 시간 ' + Math.round(p.say / 60) + '분 이상';
+    const badge = st.kept ? h('span', { class: 'chip', style: 'background:var(--good-bg);color:var(--good)' }, '익힘') : st.pass ? h('span', { class: 'chip' }, podDue(p.n) ? '기억 검사' : '통과') : '';
+    return li(st.pass ? ICON.check : ICON.play, st.kept ? '#03a765' : '#3182f6', p.n + '편 · ' + p.title_ko, sub, badge, () => podPlay(p.n)); });
+  const next = S.pods.find(p => !(P.pod[p.n] || {}).pass), due = S.pods.filter(p => podDue(p.n));
+  const have = new Set(S.pods.map(p => p.n));
+  frame({ title: '출퇴근', tab: 'pod', body: [
+    h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, '출퇴근 팟캐스트'), h('h1', { class: 'h1' }, '30분, 말하면서 가요'), h('p', { class: 'ko' }, '실제 회의 장면을 듣고, 따라 말하고, 한국어를 듣고 영어로 꺼내요. 소리를 낼 수 없으면 입 모양만 움직여도 돼요.')),
+    h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px;gap:0' }, eps.length ? eps : h('p', { class: 'ko' }, '아직 올라온 편이 없어요.')),
+    eps.length > 0 && h('div', { class: 'card', style: 'gap:12px' }, h('h2', null, '통과 검사'),
+      h('p', { class: 'ko' }, '편을 다 들은 뒤 검사해요. 한국어를 보고 영어로 말하기 10문항 중 8개, 듣고 뜻 고르기 5문항 중 4개를 맞히면 통과예요. 통과하고 3일 뒤 기억 검사까지 맞히면 익힘으로 바뀌어요.'),
+      due.map(p => btn(p.n + '편 기억 검사', () => podTest(p.n))),
+      next ? btn(next.n + '편 검사하기', () => podTest(next.n), due.length ? 'ghost' : '') : !due.length && h('p', { class: 'hint' }, '올라온 편을 모두 통과했어요.')),
+    !window.claude && 'caches' in window && h('div', { class: 'card', style: 'gap:12px' }, h('h2', null, '인터넷 없이 듣기'), h('p', { class: 'ko' }, '지하철처럼 끊기는 곳에서도 나오도록 모든 편을 폰에 받아 둬요.'), offlineBtn()),
+    h('div', { class: 'card', style: 'gap:6px' }, h('h2', null, '앞으로 나올 편'), h('div', null, POD_PLAN.map((t, i) => !have.has(i + 1) && h('div', { class: 'soon' }, h('b', null, i + 1), t)).filter(Boolean))),
+  ] });
+}
+async function podPlay(n) {
+  const ep = S.pods.find(p => p.n === n); if (!ep) return;
+  S.view = 'pod'; const key = 'pod' + n, st = P.pod[n] = P.pod[n] || { t: 0 };
+  const now = h('div', { class: 'card pod-now' }), scrub = h('input', { type: 'range', class: 'scrub', min: 0, max: Math.floor(ep.dur), value: 0, 'aria-label': '재생 위치' });
+  const tCur = h('span', null, '0:00'), tEnd = h('span', null, mmss(ep.dur)), chaps = h('div', { class: 'chaps' });
+  const pp = btn('불러오는 중', () => toggle()); pp.disabled = true;
+  let ci = -1, last = -1, lastSave = 0, dragging = false, alive = true;
+  const cueAt = t => { let a = 0, b = ep.cues.length - 1, r = 0; while (a <= b) { const m = (a + b) >> 1; if (ep.cues[m].t <= t + 0.05) { r = m; a = m + 1; } else b = m - 1; } return r; };
+  const draw = t => {
+    const i = cueAt(t); if (i !== ci) { ci = i; const c = ep.cues[i];
+      now.className = 'card pod-now' + (c.k === 'say' ? ' say' : c.k === 'ko' ? ' host' : '');
+      now.replaceChildren(...[c.k === 'say' && h('span', { class: 'turn' }, c.en ? '따라 말해요' : '내 차례, 영어로 말해요'), c.who && h('span', { class: 'who' }, c.who === 'Min' ? '나 (Min)' : c.who),
+        c.en && h('div', { class: 'en' + (c.k === 'say' ? ' dim' : '') }, c.en), c.ko && h('div', { class: 'kt' }, c.ko)].filter(Boolean)); }
+    let k = 0; ep.chapters.forEach((c, j) => { if (c.t <= t + 0.3) k = j; });
+    chaps.querySelectorAll('button').forEach((b, j) => { if (b.classList.contains('on') !== (j === k)) { b.classList.toggle('on', j === k); if (j === k) b.scrollIntoView({ block: 'nearest', inline: 'center' }); } });
+    if (!dragging) scrub.value = Math.floor(t); tCur.textContent = mmss(t);
+  };
+  const mine = () => alive && au.dataset.day === key;
+  const seek = t => { if (!mine()) return; t = Math.max(0, Math.min(ep.dur - 1, t)); try { au.currentTime = t; } catch (e) {} last = -1; draw(t); };
+  const toggle = () => { if (!mine()) return; if (au.paused) { au.muted = false; au.playbackRate = S.rate >= 1 ? 1 : 0.85; const p = au.play(); if (p && p.catch) p.catch(() => toast('재생 버튼을 한 번 더 눌러 주세요.')); } else au.pause(); };
+  const onTime = () => { if (!mine()) return; const t = au.currentTime;
+    if (!au.paused && last >= 0 && t > last && t - last < 2) { const d = today(); P.sec[d] = (P.sec[d] || 0) + (t - last) / (au.playbackRate || 1); }
+    last = t; st.t = t; draw(t); if (t - lastSave > 20 || t < lastSave) { lastSave = t; save(); } };
+  const onState = () => { if (mine()) pp.textContent = au.paused ? (st.t > 5 ? '이어 듣기' : '재생') : '멈추기'; };
+  const onEnd = () => { if (!mine()) return; st.done = 1; st.t = 0; save(); pp.textContent = '처음부터 다시'; rate.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const off = () => { alive = false; ['timeupdate', 'play', 'pause', 'ended'].forEach((e, i) => au.removeEventListener(e, [onTime, onState, onState, onEnd][i])); try { au.pause(); } catch (e) {} save(); };
+  ep.chapters.forEach(c => chaps.append(h('button', { onclick: () => seek(c.t) }, c.title)));
+  scrub.oninput = () => { dragging = true; tCur.textContent = mmss(+scrub.value); }; scrub.onchange = () => { dragging = false; seek(+scrub.value); };
+  const rate = h('div', { class: 'card', style: 'gap:12px' }, h('h2', null, '다 듣고 나서'), h('p', { class: 'ko' }, '꺼내 말하기에서 정답이 나오기 전에 바로 말한 문장이 얼마나 됐나요?'),
+    seg(SCORES, st.score || 0, v => { st.score = v; save(); toast(v >= 3 ? '좋아요. 통과 검사를 해 보세요.' : '한 번 더 들으면 훨씬 잘 나와요.'); }, '바로 나온 문장'), h('p', { class: 'hint' }, ep.mission_ko),
+    btn(st.pass ? (st.kept ? '다시 검사하기' : '기억 검사하기') : '통과 검사하기', () => { off(); podTest(n); }, 'ghost'));
+  frame({ title: ep.n + '편', back: () => { off(); podList(); },
+    body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, '출퇴근 팟캐스트 ' + ep.n + '편'), h('h1', { class: 'h1' }, ep.title_ko)),
+      chaps, now, h('div', null, scrub, h('div', { class: 'times' }, tCur, tEnd)),
+      h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'label' }, '화면을 꺼도 계속 나와요'), seg([[0.75, '조금 느리게'], [1, '보통']], S.rate >= 1 ? 1 : 0.75, v => { S.rate = v; if (mine()) au.playbackRate = v >= 1 ? 1 : 0.85; }, '재생 속도')),
+      rate,
+      h('div', { class: 'card', style: 'gap:4px' }, h('h2', null, '이 편의 문장 ' + ep.phrases.length + '개'), h('div', null, ep.phrases.map(p => h('div', { style: 'padding:10px 0;border-bottom:1px solid var(--line)' }, h('div', { class: 'strong', lang: 'en' }, p.en), h('div', { class: 'ko' }, p.ko)))))],
+    foot: [btn('15초 전', () => seek(au.currentTime - 15), 'ghost'), pp, btn('15초 뒤', () => seek(au.currentTime + 15), 'ghost')] });
+  draw(st.t || 0);
+  try { await podUrl(n); }
+  catch (e) { if (alive) { pp.textContent = '불러오지 못했어요'; toast('소리를 불러오지 못했어요. 연결을 확인해 주세요.'); } return; }
+  if (!alive || S.view !== 'pod') return;
+  tok++; try { au.pause(); } catch (e) {}
+  au.dataset.day = key; au.src = urls[key];
+  au.addEventListener('loadedmetadata', () => { if (mine() && st.t > 5) { try { au.currentTime = st.t; } catch (e) {} } }, { once: true });
+  au.addEventListener('timeupdate', onTime); au.addEventListener('play', onState); au.addEventListener('pause', onState); au.addEventListener('ended', onEnd);
+  au.load(); pp.disabled = false; onState();
+  try { if ('mediaSession' in navigator) { const ms = navigator.mediaSession;
+    ms.metadata = new MediaMetadata({ title: ep.n + '편 · ' + ep.title_ko, artist: '실전 업무 영어', album: '출퇴근 팟캐스트' });
+    const chap = d => { let k = 0; ep.chapters.forEach((c, j) => { if (c.t <= au.currentTime + 0.3) k = j; }); const c = ep.chapters[Math.max(0, Math.min(ep.chapters.length - 1, k + d))]; seek(c.t); };
+    [['play', toggle], ['pause', toggle], ['seekbackward', () => seek(au.currentTime - 15)], ['seekforward', () => seek(au.currentTime + 15)], ['previoustrack', () => chap(-1)], ['nexttrack', () => chap(1)]].forEach(([a, fn]) => { try { ms.setActionHandler(a, () => { if (mine()) fn(); }); } catch (e) {} });
+  } } catch (e) {}
+}
+
+/* ---------- 통과 검사: 말하기 10문항 중 8개, 듣기 5문항 중 4개 ---------- */
+const podDue = n => { const st = P.pod[n] || {}; return !!st.pass && !st.kept && today() - st.pass >= 3; };
+function offlineBtn() {
+  const b = btn('모든 편 받아 두기', async () => {
+    b.disabled = true; const files = S.pods.map(p => 'pod/e' + pad(p.n) + '.mp3'); let k = 0;
+    try { const c = await caches.open('media-v1'); for (const u of files) { b.textContent = '받는 중 ' + (++k) + ' / ' + files.length; if (!(await c.match(u))) { const r = await fetch(u); if (!r.ok) throw 0; await c.put(u, r); } } b.textContent = '모두 받았어요'; }
+    catch (e) { b.textContent = '다시 받기'; b.disabled = false; toast('받지 못했어요. 연결을 확인해 주세요.'); }
+  }, 'ghost'); return b;
+}
+async function podUrl(n) { const key = 'pod' + n; if (!urls[key]) { const r = await fetch('pod/e' + pad(n) + '.mp3'); if (!r.ok) throw new Error('audio'); urls[key] = URL.createObjectURL(await r.blob()); } return urls[key]; }
+function playSeg(n, st, en) { // 팟캐스트 파일의 한 구간만 튼다
+  const key = 'pod' + n, my = ++tok;
+  return new Promise(async res => {
+    let url; try { url = await podUrl(n); } catch (e) { toast('소리를 불러오지 못했어요. 연결을 확인해 주세요.'); return res(false); }
+    if (my !== tok) return res(false);
+    const go = () => { if (my !== tok) return res(false); au.muted = false; au.playbackRate = 1; try { au.currentTime = Math.max(0, st - 0.03); } catch (e) {}
+      const p = au.play(); if (p && p.catch) p.catch(() => { if (my === tok) { toast('재생 버튼을 한 번 더 눌러 주세요.'); res(false); } });
+      let stuck = 0; const tick = () => { if (my !== tok) return res(false); if (au.currentTime >= en || au.ended) { au.pause(); return res(true); } if (au.paused) { if (++stuck > 120) return res(false); } else stuck = 0; requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+    if (au.dataset.day !== key) { au.dataset.day = key; au.src = url; au.addEventListener('loadedmetadata', go, { once: true }); au.load(); } else go();
+  });
+}
+function podTest(n) {
+  const ep = S.pods.find(p => p.n === n); if (!ep) return;
+  S.view = 'step'; const st = P.pod[n] = P.pod[n] || { t: 0 };
+  const pick = (a, k) => shuffle(a).slice(0, k), ph = ep.phrases;
+  const speak = shuffle([...pick(ph.slice(0, 10), 5), ...pick(ph.slice(10, 22), 3), ...pick(ph.slice(22), 2)]);
+  const c1 = ep.chapters[1].t, c2 = ep.chapters[2].t, lines = [];
+  ep.cues.forEach((c, i) => { if (c.t >= c1 && c.t < c2 && c.k === 'en' && c.who) lines.push({ en: c.en, ko: c.ko, who: c.who, st: c.t, en_t: Math.min(c2, (ep.cues[i + 1] || {}).t || c2) - 0.15 }); });
+  const listen = pick(lines.filter(l => l.who !== 'Min' && l.en.split(' ').length >= 4), 5);
+  const total = speak.length + listen.length, miss = []; let sp = 0, li_ = 0, i = 0;
+  const quit = () => { stopAudio(); podList(); };
+  const intro = () => frame({ title: n + '편 검사', back: quit,
+    body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, st.pass ? '기억 검사' : '통과 검사'), h('h1', { class: 'h1' }, ep.title_ko), h('p', { class: 'ko' }, '문장을 보지 않고 꺼낼 수 있는지 확인해요. 5분쯤 걸려요.')),
+      h('div', { class: 'card', style: 'gap:14px' },
+        h('div', null, h('div', { class: 'strong' }, '말하기 10문항 · 8개 이상'), h('div', { class: 'ko' }, '한국어를 보고 영어로 말하거나 써요. 단어의 80% 이상이 맞아야 하고, 말로 답할 때는 15초 안에 답해야 해요.')),
+        h('div', null, h('div', { class: 'strong' }, '듣기 5문항 · 4개 이상'), h('div', { class: 'ko' }, '실제 속도의 대사를 듣고 뜻을 골라요. 글자는 나오지 않아요.'))),
+      st.test && h('p', { class: 'hint' }, '지난 검사: 말하기 ' + st.test.sp + '/10, 듣기 ' + st.test.li + '/5')],
+    foot: [btn('검사 시작', next)] });
+  function next() { if (i < speak.length) speakQ(); else if (i < total) listenQ(); else result(); }
+  function speakQ() {
+    const q = speak[i], box = answerBox('영어로 말하거나 쓰세요'), t0 = Date.now();
+    const check = skip => {
+      const sec = (Date.now() - t0) / 1000, said = skip ? '' : box.ta.value.trim(), d = diffView(q.en, said), slow = box.spoke && sec > 15, ok = !skip && d.score >= 0.8 && !slow;
+      if (ok) sp++; else miss.push(q); i++;
+      frame({ title: '말하기 ' + i + ' / ' + speak.length, progress: i / total, back: quit,
+        body: [h('div', { class: 'head' }, h('p', { class: 'ko' }, q.ko), h('h1', { class: 'h1', lang: 'en', style: 'font-size:23px' }, q.en)),
+          said && h('div', { class: 'card', style: 'gap:8px' }, h('span', { class: 'label' }, '내 답'), d.el)],
+        foot: [btn(i < total ? '다음' : '결과 보기', next)] });
+      feedback(ok, ok ? '' : skip ? '정답을 소리 내어 한 번 읽고 넘어가세요.' : slow ? '맞았지만 15초를 넘겼어요. 더 빨리 나와야 해요.' : '빨간 단어가 빠졌거나 달라요.');
+    };
+    frame({ title: '말하기 ' + (i + 1) + ' / ' + speak.length, progress: i / total, back: quit,
+      body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, '영어로 말해 보세요'), h('h1', { class: 'h1', style: 'font-size:24px' }, q.ko)), box.el],
+      foot: [btn('모르겠어요', () => check(true), 'ghost'), btn('답 확인', () => { if (!box.ta.value.trim()) return toast('먼저 영어로 답해 주세요.'); check(false); })] });
+  }
+  function listenQ() {
+    const q = listen[i - speak.length], k = i - speak.length + 1;
+    const opts = shuffle([q.ko, ...pick(lines.filter(l => l.ko !== q.ko).map(l => l.ko).filter((v, j, a) => a.indexOf(v) === j), 2)]);
+    const pb = h('button', { class: 'play', 'aria-label': '듣기', html: ICON.play, style: 'width:72px;height:72px;align-self:center' });
+    const play = async () => { pb.classList.add('on'); pb.innerHTML = ICON.stop; await playSeg(n, q.st, q.en_t); pb.classList.remove('on'); pb.innerHTML = ICON.play; };
+    pb.onclick = () => { if (pb.classList.contains('on')) stopAudio(); else play(); };
+    const foot = h('span');
+    const [, list] = quizCard({ prompt: null, choices: opts, answer: opts.indexOf(q.ko), why: q.en, onDone: ok => { stopAudio(); if (ok) li_++; i++; foot.replaceWith(btn(i < total ? '다음' : '결과 보기', next)); } });
+    frame({ title: '듣기 ' + k + ' / ' + listen.length, progress: i / total, back: quit,
+      body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, '듣고 뜻을 고르세요'), h('h1', { class: 'h1', style: 'font-size:24px' }, '방금 뭐라고 했나요?')), pb, list],
+      foot: [foot] });
+    play();
+  }
+  function result() {
+    const pass = sp >= 8 && li_ >= Math.min(4, listen.length), was = !!st.pass;
+    st.test = { sp, li: li_, d: today() };
+    if (pass) { if (was && today() - st.pass >= 3) st.kept = 1; else if (!was) st.pass = today(); }
+    save();
+    const nextEp = S.pods.find(p => p.n > n && !(P.pod[p.n] || {}).pass);
+    frame({ title: n + '편 검사 결과', back: quit,
+      body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, n + '편 · ' + ep.title_ko), h('h1', { class: 'h1' }, pass ? (st.kept ? '익혔어요' : '통과했어요') : '아직이에요'),
+          h('p', { class: 'ko' }, pass ? (st.kept ? '3일이 지나도 문장이 나왔어요. 이 편은 내 것이 됐어요.' : '3일 뒤에 기억 검사가 열려요. 그때도 나오면 익힘으로 바뀌어요.') : '기준에 조금 못 미쳤어요. 틀린 문장을 소리 내어 읽고, 꺼내 말하기 구간을 한 번 더 들은 뒤 다시 검사해요.')),
+        h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', { style: sp >= 8 ? 'color:var(--good)' : 'color:var(--bad)' }, sp + '/10'), h('span', null, '말하기 (기준 8)')), h('div', { class: 'stat' }, h('b', { style: li_ >= 4 ? 'color:var(--good)' : 'color:var(--bad)' }, li_ + '/' + listen.length), h('span', null, '듣기 (기준 4)'))),
+        miss.length > 0 && h('div', { class: 'card', style: 'gap:4px' }, h('h2', null, '다시 볼 문장 ' + miss.length + '개'), h('div', null, miss.map(p => h('div', { style: 'padding:10px 0;border-bottom:1px solid var(--line)' }, h('div', { class: 'strong', lang: 'en' }, p.en), h('div', { class: 'ko' }, p.ko)))))],
+      foot: pass ? [btn('목록으로', podList, 'ghost'), nextEp && btn(nextEp.n + '편 듣기', () => podPlay(nextEp.n))].filter(Boolean) : [btn('다시 듣기', () => podPlay(n), 'ghost'), btn('다시 검사', () => podTest(n))] });
+  }
+  intro();
+}
+
+/* ---------- 시작 ---------- */
+(async function boot() {
+  try {
+    const r = await fetch('data/days.json'); if (!r.ok) throw new Error('data');
+    for (const day of await r.json()) S.days[day.day] = day;
+    try { const p = await fetch('data/pods.json'); if (p.ok) S.pods = await p.json(); } catch (e) {}
+  } catch (e) { $app.replaceChildren(h('main', null, h('div', { class: 'card' }, h('h2', null, '학습 내용을 불러오지 못했어요'), h('p', { class: 'ko' }, '인터넷 연결을 확인하고 페이지를 다시 열어 주세요.')))); return; }
+  home(); initCaps();
+  if (!window.claude && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
