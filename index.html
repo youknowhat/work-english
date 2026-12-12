@@ -57,6 +57,8 @@ main.still > * { animation: none; }
 .btn { flex: 1; border: 0; border-radius: 16px; min-height: 56px; padding: 14px 18px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 17px; transition: transform .12s, filter .12s; }
 .btn:active { transform: scale(.97); filter: brightness(.94); }
 .btn.ghost { background: var(--tint); color: var(--accent); }
+.btn.mic { flex: none; background: var(--tint); color: var(--accent); min-height: 60px; font-size: 18px; font-weight: 800; }
+.btn.mic.on { background: var(--bad); color: #fff; }
 .btn.small { flex: none; min-height: 40px; padding: 8px 14px; font-size: 14.5px; border-radius: 12px; font-weight: 700; }
 .btn:disabled { background: var(--line); color: var(--weak); }
 .foot.good .btn:not(.ghost) { background: var(--good); } .foot.bad .btn:not(.ghost) { background: var(--bad); }
@@ -359,34 +361,40 @@ function sayTTS(text, voice) { const t = S.caps.tts; if (!t) return; t.speak(tex
 /* 말로 답하는 입력칸. 폰에서는 키보드의 마이크 버튼으로 말하면 글자로 들어온다. */
 function answerBox(placeholder) {
   const ta = h('textarea', { id: 'ans', rows: 2, placeholder: placeholder || '영어로 말하거나 쓰세요', autocapitalize: 'sentences', autocomplete: 'off', lang: 'en', spellcheck: 'false' });
-  const wrap = h('div', { class: 'row', style: 'align-items:stretch' }, ta);
-  const d = S.caps.dictation;
-  if (d) {
-    const mic = h('button', { class: 'btn ghost small', type: 'button' }, '말하기');
-    let base = '';
-    try { d.onPartial(({ text }) => { ta.value = (base + ' ' + text).trim(); }); d.onFinal(({ text }) => { base = (base + ' ' + text).trim(); ta.value = base; }); d.onState(({ state }) => { mic.textContent = state === 'listening' ? '멈추기' : '말하기'; }); } catch (e) {}
-    mic.onclick = () => { if (mic.textContent === '멈추기') { d.stop().catch(() => {}); return; } base = ta.value.trim(); stopAudio(); d.start().catch(e => { if (e && e.code === 'not_granted') { mic.hidden = true; S.caps.dictation = null; } }); };
-    wrap.append(mic);
-  }
   const SRec = !window.claude && (window.SpeechRecognition || window.webkitSpeechRecognition);
-  const out = { ta, spoke: false };
-  if (!d && SRec) {
-    const mic = h('button', { class: 'btn ghost small', type: 'button' }, '말하기'); let rec = null, base = '';
-    mic.onclick = () => {
-      if (rec) { try { rec.stop(); } catch (e) {} return; }
-      stopAudio(); base = ta.value.trim(); out.spoke = true;
-      try {
-        rec = new SRec(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false;
-        rec.onresult = ev => { let t = ''; for (const r of ev.results) t += r[0].transcript; ta.value = (base + ' ' + t).trim(); };
-        rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('마이크 권한을 허용해 주세요.'); else if (ev.error === 'no-speech') toast('소리가 안 들렸어요. 다시 눌러 말해 주세요.'); };
-        rec.onend = () => { rec = null; mic.textContent = '말하기'; };
-        rec.start(); mic.textContent = '멈추기';
-      } catch (e) { rec = null; mic.textContent = '말하기'; }
-    };
-    wrap.append(mic);
-  }
-  const hint = h('p', { class: 'hint' }, d || SRec ? '말하기 버튼을 누르고 영어로 말하거나 직접 쓰세요.' : '칸을 누른 뒤 키보드의 마이크 버튼을 누르고 영어로 말하면 글자로 들어와요. 키보드 언어는 English로.');
-  out.el = h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, wrap, hint); return out;
+  const out = { ta, spoke: false, onFinal: null }; // onFinal: 말이 끝나 글자가 들어오면 바로 채점으로 넘어가게 화면이 건다
+  const mic = h('button', { class: 'btn mic', type: 'button' }, '눌러서 말하기');
+  const stat = h('p', { class: 'hint' }, '버튼을 누르고 영어로 말하세요. 말이 끝나면 바로 확인해요. 직접 써도 됩니다.');
+  let rec = null, base = '', wired = null, on = false;
+  const setOn = v => { on = v; mic.textContent = v ? '듣는 중… 다 말했으면 누르기' : '눌러서 말하기'; mic.classList.toggle('on', v); if (v) note('듣고 있어요. 영어로 말하세요.'); };
+  const note = (m, bad) => { stat.textContent = m; stat.style.color = bad ? 'var(--bad)' : ''; };
+  const fin = () => { if (ta.isConnected && ta.value.trim()) { note('들은 문장이에요. 다르면 고치거나 다시 말하세요.'); if (out.onFinal) setTimeout(() => { if (ta.isConnected) out.onFinal(); }, 400); } };
+  const ERR = { 'not-allowed': '마이크 권한이 꺼져 있어요. 주소창의 자물쇠(또는 앱 정보) → 권한 → 마이크를 허용한 뒤 다시 눌러 주세요.', 'service-not-allowed': '이 브라우저에서 음성 인식이 막혀 있어요. 크롬으로 열어 주세요.', 'no-speech': '소리가 안 들렸어요. 다시 누르고 조금 크게 말해 주세요.', 'audio-capture': '마이크를 찾지 못했어요. 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.', 'network': '음성 인식은 인터넷 연결이 필요해요. 연결을 확인하고 다시 눌러 주세요.', 'language-not-supported': '폰에 영어 음성 인식이 없어요. 구글 앱 설정 → 음성 → 언어에서 English를 추가해 주세요.' };
+  mic.onclick = () => {
+    const d = S.caps.dictation;
+    if (d) {
+      if (on) { d.stop().catch(() => {}); return; }
+      if (wired !== d) { wired = d; try {
+        d.onPartial(({ text }) => { if (ta.isConnected) ta.value = (base + ' ' + text).trim(); });
+        d.onFinal(({ text }) => { if (ta.isConnected) { base = (base + ' ' + text).trim(); ta.value = base; } });
+        d.onState(({ state }) => { if (!ta.isConnected) return; const was = on; setOn(state === 'listening'); if (was && !on) fin(); });
+      } catch (e) {} }
+      base = ta.value.trim(); stopAudio(); out.spoke = true;
+      d.start().catch(e => { setOn(false); if (e && e.code === 'not_granted') { S.caps.dictation = null; note('클로드 앱에서 음성 입력이 허용되지 않았어요. 아래 칸을 누르고 키보드의 마이크 버튼으로 말해 주세요.', true); } else note('음성 입력을 시작하지 못했어요' + (e && e.code ? ' (' + e.code + ')' : '') + '. 칸을 누르고 키보드의 마이크 버튼으로 말해 주세요.', true); });
+      return;
+    }
+    if (!SRec) { note(window.claude ? '클로드 앱 안에서는 이 버튼으로 말할 수 없어요. 아래 칸을 누르고 키보드의 마이크 버튼으로 말해 주세요. 홈 화면에 설치한 앱에서는 이 버튼이 됩니다.' : '이 브라우저는 음성 인식을 지원하지 않아요. 크롬으로 열거나, 칸을 누르고 키보드의 마이크 버튼으로 말해 주세요.', true); ta.focus(); return; }
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    stopAudio(); base = ta.value.trim(); out.spoke = true; let got = false, failed = false;
+    try {
+      rec = new SRec(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec.onresult = ev => { let t = ''; for (const r of ev.results) t += r[0].transcript; if (t.trim()) got = true; ta.value = (base + ' ' + t).trim(); };
+      rec.onerror = ev => { if (ev.error === 'aborted') return; failed = true; note(ERR[ev.error] || '음성 인식 오류예요 (' + ev.error + '). 다시 눌러 주세요.', true); };
+      rec.onend = () => { rec = null; setOn(false); if (got) fin(); else if (!failed) note('알아들은 말이 없어요. 다시 누르고 말해 주세요.', true); };
+      rec.start(); setOn(true);
+    } catch (e) { rec = null; setOn(false); note('음성 인식을 시작하지 못했어요 (' + (e && e.name || 'error') + '). 다시 눌러 주세요.', true); }
+  };
+  out.el = h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, mic, ta, stat); return out;
 }
 
 /* ---------- 화면 틀 ---------- */
@@ -605,6 +613,7 @@ function runPhrases(d, done) {
     };
     const next = () => { q++; recall(); };
     const foot = btn('정답 확인', reveal);
+    box.onFinal = () => { if (!shown) reveal(); };
     frame({ title: '문장 꺼내기', chip: (q + 1) + ' / ' + order.length, progress: 0.5 + q / (order.length * 2), back: () => dayView(d),
       body: [h('div', { class: 'card' }, h('span', { class: 'label' }, '영어로 말해 보세요'), h('h2', null, p.ko)), box.el, out], foot });
   };
@@ -725,6 +734,7 @@ function runSpeaking(d, done, home_d) {
         if (r) fb.textContent = r; else fb.hidden = true;
       }
     });
+    box.onFinal = () => { if (!shown) foot.click(); };
     frame({ title: '말하기', chip: (i + 1) + ' / ' + T.length, progress: (i + 0.5) / (T.length + 1), back,
       body: [h('div', { class: 'card' }, h('span', { class: 'label' }, Sp.partner.name), h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, playBtn(d, 's' + i), h('div', { class: 'en' }, t.partner_en)), koEl, h('button', { class: 'btn ghost small', style: 'align-self:flex-start', onclick: e => { showKo = !showKo; koEl.hidden = !showKo; e.target.textContent = showKo ? '뜻 숨기기' : '뜻 보기'; } }, '뜻 보기')),
         h('div', { class: 'card' }, h('span', { class: 'label' }, '내 차례'), h('p', null, t.hint_ko)), box.el, out], foot });
@@ -930,7 +940,7 @@ async function podPlay(n) {
   const cueAt = t => { let a = 0, b = ep.cues.length - 1, r = 0; while (a <= b) { const m = (a + b) >> 1; if (ep.cues[m].t <= t + 0.05) { r = m; a = m + 1; } else b = m - 1; } return r; };
   const draw = t => {
     const i = cueAt(t); if (i !== ci) { ci = i; const c = ep.cues[i];
-      now.className = 'card pod-now' + (c.k === 'say' ? ' say' : c.k === 'ko' ? ' host' : '');
+      now.className = 'card pod-now' + (c.k === 'say' ? ' say' : (c.k === 'ko' || c.host) ? ' host' : '');
       now.replaceChildren(...[c.k === 'say' && h('span', { class: 'turn' }, c.en ? '따라 말해요' : '내 차례, 영어로 말해요'), c.who && h('span', { class: 'who' }, c.who === 'Min' ? '나 (Min)' : c.who),
         c.en && h('div', { class: 'en' + (c.k === 'say' ? ' dim' : '') }, c.en), c.ko && h('div', { class: 'kt' }, c.ko)].filter(Boolean)); }
     let k = 0; ep.chapters.forEach((c, j) => { if (c.t <= t + 0.3) k = j; });
@@ -1024,9 +1034,16 @@ function podTest(n) {
         foot: [btn(i < total ? '다음' : '결과 보기', next)] });
       feedback(ok, ok ? '' : skip ? '정답을 소리 내어 한 번 읽고 넘어가세요.' : slow ? '맞았지만 15초를 넘겼어요. 더 빨리 나와야 해요.' : '빨간 단어가 빠졌거나 달라요.');
     };
+    const self = () => { // 글자가 안 들어왔을 때: 소리 내어 말한 뒤 정답을 보고 스스로 채점
+      i++;
+      frame({ title: '말하기 ' + i + ' / ' + speak.length, progress: i / total, back: quit,
+        body: [h('div', { class: 'head' }, h('p', { class: 'ko' }, q.ko), h('h1', { class: 'h1', lang: 'en', style: 'font-size:23px' }, q.en)), h('p', { class: 'hint' }, '방금 소리 내어 말한 문장이 이것과 같았나요? 솔직하게 골라 주세요.')],
+        foot: [btn('달랐어요', () => { miss.push(q); next(); }, 'ghost'), btn('똑같이 말했어요', () => { sp++; next(); })] });
+    };
     frame({ title: '말하기 ' + (i + 1) + ' / ' + speak.length, progress: i / total, back: quit,
       body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, '영어로 말해 보세요'), h('h1', { class: 'h1', style: 'font-size:24px' }, q.ko)), box.el],
-      foot: [btn('모르겠어요', () => check(true), 'ghost'), btn('답 확인', () => { if (!box.ta.value.trim()) return toast('먼저 영어로 답해 주세요.'); check(false); })] });
+      foot: [btn('모르겠어요', () => check(true), 'ghost'), btn('답 확인', () => { if (!box.ta.value.trim()) return self(); check(false); })] });
+    box.onFinal = () => check(false);
   }
   function listenQ() {
     const q = listen[i - speak.length], k = i - speak.length + 1;
