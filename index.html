@@ -836,8 +836,28 @@ function stats() {
         h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--good)' }), '익힘 ' + solid), h('span', null, h('i', { style: 'background:var(--accent)' }), '익히는 중 ' + mid), h('span', null, h('i', { style: 'background:var(--bad)' }), '헷갈림 ' + weakIds.length)),
         ids.length ? h('p', { class: 'hint' }, '복습에서 네 번 이어 맞히면 익힘으로 넘어가요.') : h('p', { class: 'ko' }, '단어와 문장을 배우면 여기에 쌓여요.')),
       weakRows.length > 0 && h('div', { class: 'card', style: 'gap:6px' }, h('h2', null, '자주 헷갈리는 표현'), h('div', null, weakRows), btn('헷갈리는 것만 복습', () => runReview(null, shuffle(weakIds).slice(0, 30)), 'ghost')),
+      backupCard(),
     ],
   });
+}
+
+/* ---------- 백업과 복원: 폰을 바꾸거나 다른 앱으로 진도를 옮길 때 ---------- */
+function backupCard() {
+  const ta = h('textarea', { rows: 3, placeholder: '백업한 글을 여기에 붙여 넣으세요', autocomplete: 'off', spellcheck: 'false', style: 'font-size:13px' }); ta.hidden = true;
+  const load = btn('불러오기', () => {
+    if (ta.hidden) { ta.hidden = false; load.textContent = '이 글로 진도 바꾸기'; ta.focus(); return; }
+    let o; try { o = JSON.parse(ta.value.trim()); } catch (e) { o = null; }
+    if (!o || o.v !== 1 || typeof o.done !== 'object' || typeof o.srs !== 'object') return toast('백업한 글이 아니에요. 처음부터 끝까지 붙여 넣었는지 확인해 주세요.');
+    P = Object.assign(P, o); save(); toast('진도를 불러왔어요.'); stats();
+  }, 'ghost');
+  const out = btn('백업 복사', async () => {
+    const text = JSON.stringify(P);
+    try { await navigator.clipboard.writeText(text); toast('복사했어요. 메모장이나 나에게 보내는 메시지에 붙여 두세요.'); }
+    catch (e) { ta.hidden = false; ta.value = text; ta.select(); toast('아래 글을 전체 선택해서 복사해 두세요.'); }
+  }, 'ghost');
+  return h('div', { class: 'card', style: 'gap:12px' }, h('h2', null, '백업과 복원'),
+    h('p', { class: 'ko' }, window.claude ? '진도는 클로드 계정에 저장돼요. 설치한 앱으로 옮기려면 백업을 복사해 그 앱에서 불러오세요.' : '진도는 이 폰에만 저장돼요. 폰을 바꾸거나 앱을 지우기 전에 백업을 복사해 두세요.'),
+    h('div', { class: 'row' }, out, load), ta);
 }
 
 /* ---------- 흘려듣기: 화면을 안 보고 틀어 두는 반복 재생 ---------- */
@@ -1046,6 +1066,7 @@ function podTest(n) {
   } catch (e) { $app.replaceChildren(h('main', null, h('div', { class: 'card' }, h('h2', null, '학습 내용을 불러오지 못했어요'), h('p', { class: 'ko' }, '인터넷 연결을 확인하고 페이지를 다시 열어 주세요.')))); return; }
   home(); initCaps();
   if (!window.claude && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { if (!window.claude && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 })();
 </script>
 </body>
