@@ -475,7 +475,7 @@ function home() {
         due > 0 && li(ICON.refresh, '#f08c00', '복습할 카드 ' + due + '개', '잊기 전에 한 번 더 꺼내요', '', () => runReview(null, shuffle(srsDue()).slice(0, 30))),
         S.pods.length > 0 && li(ICON.ear, '#3182f6', '출퇴근 팟캐스트', '30분 동안 듣고 따라 말해요', '', podList),
         li(ICON.ear, '#0aa2c0', '흘려듣기', '이동 중에 오늘 문장을 틀어 두세요', '', () => flow(cur)),
-        li(ICON.mic, '#e9404d', '클로드와 전화 연습', '화면을 안 보고 영어로 통화해요', '', callView)),
+        li(ICON.mic, '#e9404d', '전화 연습', '화면을 안 보고 영어로 통화해요', '', callView)),
       h('div', { class: 'card', style: 'gap:16px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', null, '4주 계획'), h('span', { class: 'label' }, '끝낸 날 ' + Array.from({ length: 28 }, (_, i) => i + 1).filter(dayDone).length + ' / 28')), plan),
     ],
   });
@@ -516,34 +516,94 @@ ${eps}`;
 }
 function callQuickPrompt(ep) {
   const scene = ep ? `Role-play this work call: ${ep.title_en}. Help me use: ${ep.phrases.slice(0, 6).map(x => x.en).join(' / ')}` : 'First ask me what I am working on this week, then role-play a work call about it (standup, code review or a planning meeting).';
-  return `You are my English speaking coach on a voice call. I am a Korean software tech lead, beginner level (A1-A2), moving to a global team.\n${scene}\n\n${CALL_RULES}\n\nStart now with one short line.`;
+  return `You are my English speaking coach on a voice call. I am a Korean software tech lead, beginner level (A1-A2), moving to a global team.\n${scene}\n\n${CALL_RULES}\n\nI will turn on voice mode right after this message. Reply now with only the word "Ready". When I say hello by voice, start the scene with one short line.`;
 }
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch (e) { frame({ title: '지시문', back: callView, body: [h('p', { class: 'ko' }, '아래 글을 길게 눌러 전체 선택한 뒤 복사하세요.'), h('textarea', { rows: 16, readonly: true }, text)] }); }
 }
+/* 진짜 통화: 일레븐랩스 음성 에이전트(설치형 앱에서만). 에이전트 번호는 data/call.json에 있다. */
+const LIVE = { conv: null, lock: null, id: undefined };
+const LIVE_SDK = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.42.0/+esm';
+async function liveAgent() {
+  if (LIVE.id !== undefined) return LIVE.id;
+  try { const r = await fetch('data/call.json', { cache: 'no-store' }); LIVE.id = r.ok ? ((await r.json()).agentId || null) : null; } catch (e) { LIVE.id = null; }
+  return LIVE.id;
+}
+function liveVars(ep) {
+  return {
+    scene: ep ? `${ep.title_en}. ${ep.scene_en || ''}`.trim() : 'Free talk about my real work this week. Start like a short standup or a one-on-one.',
+    phrases: ep ? ep.phrases.slice(0, 8).map(x => x.en).join(' / ') : 'none',
+    work: (P.work || '').trim().slice(0, 1500) || 'Not written. Ask me what I am working on this week.',
+  };
+}
+async function liveEnd() {
+  const c = LIVE.conv; LIVE.conv = null;
+  try { await c?.endSession(); } catch (e) {}
+  try { await LIVE.lock?.release(); } catch (e) {} LIVE.lock = null;
+}
+function liveCard(list) {
+  const stat = h('p', { class: 'hint', role: 'status' }, ''), log = h('div', { style: 'display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto' });
+  const sel = h('select', { style: 'min-height:48px;font-size:16px;border-radius:12px;padding:0 12px' }, h('option', { value: '' }, '내 업무 이야기로 자유 통화'), list.map(ep => h('option', { value: ep.n }, ep.n + '편 · ' + ep.title_ko)));
+  const b = h('button', { class: 'btn mic' }, '전화 걸기');
+  const say = (t, bad) => { stat.textContent = t; stat.style.color = bad ? 'var(--bad)' : ''; };
+  const idle = () => { b.textContent = '전화 걸기'; b.classList.remove('on'); b.disabled = false; sel.disabled = false; };
+  b.onclick = async () => {
+    if (LIVE.conv) { say('전화를 끊었어요.'); await liveEnd(); idle(); return; }
+    b.disabled = true; sel.disabled = true; say('연결하는 중…'); log.replaceChildren();
+    try {
+      const id = await liveAgent(); if (!id) throw new Error('통화 상대가 아직 준비되지 않았어요.');
+      const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); ms.getTracks().forEach(t => t.stop());
+      const { Conversation } = await import(LIVE_SDK);
+      const ep = S.pods.find(x => String(x.n) === sel.value);
+      LIVE.conv = await Conversation.startSession({
+        agentId: id, connectionType: 'webrtc', dynamicVariables: liveVars(ep),
+        onConnect: () => { say('연결됐어요. 이제 화면을 안 봐도 됩니다. Hello 라고 말해 보세요.'); b.textContent = '전화 끊기'; b.classList.add('on'); b.disabled = false; },
+        onDisconnect: () => { if (LIVE.conv) { LIVE.conv = null; say('통화가 끝났어요.'); } try { LIVE.lock?.release(); } catch (e) {} LIVE.lock = null; idle(); },
+        onError: m => say('통화 오류: ' + (m && m.message || m), true),
+        onModeChange: m => { if (LIVE.conv) say(m && m.mode === 'speaking' ? '상대가 말하는 중' : '듣는 중… 말해 보세요'); },
+        onMessage: m => { const t = m && (m.message || m.text); if (!t) return; const me = (m.source || m.role) === 'user'; log.append(h('div', { class: me ? 'ko' : 'en sm', style: me ? 'text-align:right' : '' }, t)); log.scrollTop = log.scrollHeight; },
+      });
+      try { LIVE.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } catch (e) {
+      LIVE.conv = null; idle();
+      say(e && e.name === 'NotAllowedError' ? '마이크를 쓸 수 없어요. 주소창 왼쪽 자물쇠 → 권한에서 마이크를 허용해 주세요.' : '연결하지 못했어요: ' + (e && e.message || e), true);
+    }
+  };
+  return h('div', { class: 'card', style: 'gap:12px' }, h('span', { class: 'label' }, '바로 통화'), h('h2', null, '영어 코치에게 전화 걸기'),
+    h('p', { class: 'ko' }, '버튼을 한 번 누르면 연결돼요. 그 뒤로는 말만 하면 됩니다. 상대가 목소리로 답해요.'), sel, b, stat, log,
+    h('div', { class: 'en sm' }, 'Help · Again · Slower · Next · Wrap up'),
+    h('p', { class: 'hint' }, '통화하는 동안은 화면이 꺼지지 않게 해 둡니다. 폰을 주머니에 넣을 때는 화면이 눌리지 않게 뒤집어 두세요.'));
+}
+const GPT = 'https://chatgpt.com/?q=';
 function callView() {
   S.view = 'call';
+  if (LIVE.conv) liveEnd();
   const memo = h('textarea', { rows: 4, placeholder: '예: 결제 서버를 맡고 있어요. 이번 주는 재시도 로직을 고치고, 금요일에 배포해요. 한국어로 써도 됩니다.' });
   memo.value = P.work || ''; memo.oninput = () => { P.work = memo.value; }; memo.onblur = () => save();
-  const quick = ep => { const a = h('a', { class: 'btn ghost small', href: 'https://claude.ai/new?q=' + encodeURIComponent(callQuickPrompt(ep)), target: '_blank', rel: 'noopener', style: 'text-decoration:none;display:flex;align-items:center;justify-content:flex-start;text-align:left' }, ep ? ep.n + '편 · ' + ep.title_ko : '내 업무 이야기로 자유 통화'); return a; };
+  const quick = (ep, base) => { const a = h('a', { class: 'btn ghost small', href: base + encodeURIComponent(callQuickPrompt(ep)), target: '_blank', rel: 'noopener', style: 'text-decoration:none;display:flex;align-items:center;justify-content:flex-start;text-align:left' }, ep ? ep.n + '편 · ' + ep.title_ko : '내 업무 이야기로 자유 통화'); return a; };
   const heard = S.pods.filter(p => (P.pod[p.n] || {}).done), list = (heard.length ? heard.slice(-6).reverse() : S.pods.slice(0, 4));
-  frame({ title: '클로드와 전화 연습', back: home, body: [
-    h('div', { class: 'head' }, h('h1', { class: 'h1' }, '화면을 안 보고 영어로 통화해요'), h('p', { class: 'ko' }, '통화는 클로드 앱의 음성 대화로 합니다. 이 앱은 통화 상대가 할 일을 정해서 넘겨줘요. 이어폰을 끼고 걸으면서 하면 됩니다.')),
-    h('div', { class: 'card', style: 'gap:12px' }, h('span', { class: 'label' }, '처음 한 번만'), h('h2', null, '통화 코치 만들기'),
-      h('p', { class: 'ko' }, '1. 내가 요즘 하는 일을 적어요. 통화에서 이 내용으로 질문이 나옵니다.'), memo,
-      h('p', { class: 'ko' }, '2. 지시문을 복사해요.'), btn('통화 코치 지시문 복사', () => { P.work = memo.value; save(); copyText(callProjectPrompt(), '복사했어요. 클로드 앱의 프로젝트 지시문에 붙여 넣으세요.'); }),
-      h('p', { class: 'ko' }, '3. 클로드 앱 → 프로젝트 → 새 프로젝트(이름: 영어 통화) → 지시문 칸에 붙여 넣기.'),
-      h('p', { class: 'hint' }, '업무 메모를 바꾸면 다시 복사해서 프로젝트 지시문을 바꿔 주세요.')),
-    h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '매일'), h('h2', null, '전화 거는 법'),
-      h('p', { class: 'ko' }, '클로드 앱 → 영어 통화 프로젝트 → 새 대화 → 음성 버튼. 그리고 Hello 라고 말하면 시작합니다.'),
-      h('p', { class: 'ko' }, '통화 중에 말로 하는 명령'),
+  const liveSlot = h('div', { style: 'display:contents' });
+  const outside = !window.claude;
+  liveAgent().then(id => { if (S.view !== 'call') return; if (id && outside) { liveSlot.append(liveCard(heard.length ? heard.slice().reverse() : S.pods)); } else if (id) { liveSlot.append(h('div', { class: 'card' }, h('h2', null, '바로 통화는 설치형 앱에서'), h('p', { class: 'ko' }, '목소리로 주고받는 통화는 홈 화면에 설치한 앱에서 됩니다. 여기서는 아래 방법으로 클로드 음성 대화를 쓸 수 있어요.'))); } });
+  frame({ title: '전화 연습', back: () => { liveEnd(); home(); }, body: [
+    h('div', { class: 'head' }, h('h1', { class: 'h1' }, '화면을 안 보고 영어로 통화해요'), h('p', { class: 'ko' }, '이어폰을 끼고 걸으면서 하면 됩니다. 실제 회의처럼 목소리로 묻고 답해요.')),
+    liveSlot,
+    h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '바로 통화'), h('h2', null, 'ChatGPT 음성으로 통화하기'),
+      h('p', { class: 'ko' }, '1. 장면을 누르면 ChatGPT가 열리고 통화 규칙이 보내져요. 답으로 Ready가 옵니다.'),
+      h('p', { class: 'ko' }, '2. 입력칸 오른쪽의 음성 버튼(물결 모양)을 누르고 Hello 라고 말하세요. 그 뒤로는 화면을 안 봐도 목소리로 주고받아요.'),
+      quick(null, GPT), list.map(ep => quick(ep, GPT)),
       h('div', { class: 'en sm' }, 'Help · Again · Slower · Next · Wrap up'),
-      h('p', { class: 'hint' }, 'Help: 한국어 힌트. Again: 다시 말해 줘. Slower: 천천히. Next: 다른 장면. Wrap up: 마무리하고 고칠 문장 세 개 듣기.')),
-    h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '설정 없이 바로'), h('h2', null, '이 장면으로 통화 열기'),
-      h('p', { class: 'ko' }, '누르면 클로드가 열리고 지시문이 입력칸에 들어가 있어요. 보내고 음성 버튼을 누르세요.' + (heard.length ? ' 최근에 들은 편부터 보여 줘요.' : '')),
-      quick(null), list.map(quick),
-      h('button', { class: 'btn ghost small', onclick: () => copyText(callQuickPrompt(null), '복사했어요. 클로드 새 대화에 붙여 넣고 음성 버튼을 누르세요.') }, '클로드가 안 열리면: 지시문 복사')),
+      h('p', { class: 'hint' }, 'Help: 한국어 힌트. Again: 다시 말해 줘. Slower: 천천히. Next: 다른 장면. Wrap up: 마무리하고 고칠 문장 세 개 듣기.'),
+      h('button', { class: 'btn ghost small', onclick: () => copyText(callQuickPrompt(null), '복사했어요. ChatGPT 새 대화에 붙여 넣어 보낸 뒤 음성 버튼을 누르세요.') }, 'ChatGPT가 안 열리면: 지시문 복사')),
+    h('div', { class: 'card', style: 'gap:12px' }, h('span', { class: 'label' }, '내 업무로 통화하려면'), h('h2', null, '통화 코치 만들기 (한 번만)'),
+      h('p', { class: 'ko' }, '1. 내가 요즘 하는 일을 적어요. 통화에서 이 내용으로 질문이 나옵니다.'), memo,
+      h('p', { class: 'ko' }, '2. 지시문을 복사해요.'), btn('통화 코치 지시문 복사', () => { P.work = memo.value; save(); copyText(callProjectPrompt(), '복사했어요. 프로젝트 지시문에 붙여 넣으세요.'); }),
+      h('p', { class: 'ko' }, '3. ChatGPT 앱 → 프로젝트 → 새 프로젝트(이름: 영어 통화) → 지침 칸에 붙여 넣기. 그 뒤로는 이 프로젝트에서 새 대화를 열고 음성 버튼 → Hello.'),
+      h('p', { class: 'hint' }, '업무 메모를 바꾸면 다시 복사해서 프로젝트 지시문을 바꿔 주세요.')),
+    h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '클로드로 하려면'), h('h2', null, '클로드 음성 대화'),
+      h('p', { class: 'ko' }, '클로드 앱에서 마이크 버튼은 받아쓰기라서 답이 글로만 와요. 목소리로 답을 들으려면 입력칸 오른쪽의 음성 대화 버튼(물결 모양)을 눌러야 합니다.'),
+      quick(null, 'https://claude.ai/new?q='), list.slice(0, 3).map(ep => quick(ep, 'https://claude.ai/new?q='))),
   ] });
 }
 
