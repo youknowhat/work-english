@@ -500,23 +500,39 @@ const CALL_RULES = `How to run every call:
 - If I am silent, say "help", or speak Korean: give one short hint in Korean, then one English sentence for me to repeat. Then continue.
 - If I say "again", repeat your last line. If I say "slower", slow down and use easier words. If I say "next", change the scene.
 - After about ten minutes, or when I say "wrap up": in Korean, tell me one thing I did well and three sentences I should practice. Say each of the three sentences in English and wait for me to repeat it. Then say goodbye.`;
+const CALL_SCENES = `1. Daily standup: "Yesterday I finished the checkout page." / "Today I'm working on the address form." / "I'm blocked by the API change." / "It should be done by Thursday."
+2. Code review (PR): "Could you take a look at my PR?" / "I left a few comments." / "Can we extract this into a custom hook?" / "This causes an extra re-render." / "Looks good to me."
+3. Design handoff with a designer: "Is this spacing 16 or 24 pixels?" / "What happens on mobile?" / "The Figma file doesn't show the error state." / "Can we reuse the existing component?" / "What should the loading state look like?"
+4. API contract with a backend engineer: "What does the response look like?" / "Can this field be null?" / "Could you add pagination?" / "The endpoint returns a 500 error." / "Can we agree on the error format?"
+5. Bug triage: "I can reproduce it on Safari only." / "Here are the steps to reproduce." / "There's an error in the console." / "It's a regression from last week's release." / "I'll put up a fix today."
+6. Performance: "The bundle size went up by 200 kilobytes." / "LCP is too slow on mobile." / "We should lazy-load this component." / "The list re-renders on every keystroke." / "Let's measure it first."
+7. Localization (global product): "This string is hard-coded." / "The German text overflows the button." / "We need to support right-to-left layouts." / "Dates and currency should follow the user's locale." / "Who owns the translation keys?"
+8. Release and rollback: "It's behind a feature flag." / "We're rolling it out to 10 percent first." / "Let's roll back and look into it." / "The deploy is done. Can you check staging?"
+9. Accessibility and QA: "It's not keyboard accessible." / "The screen reader doesn't read this label." / "The contrast is too low." / "QA found two issues on Android."
+10. Planning and estimates: "That will take about three days." / "It depends on the design." / "Can we cut the scope?" / "What's the priority?" / "Let me check and get back to you."
+11. Disagreeing politely: "I see your point, but I have a concern." / "What if we try a simpler way first?" / "I'm not sure that scales."
+12. One-on-one with my manager: "I'd like feedback on my communication." / "I need more context on this project." / "I can take the lead on that."`;
+const CALL_WORDS = 'component, props, state, hook, re-render, layout shift, breakpoint, responsive, viewport, design system, design token, spacing, edge case, empty state, loading state, error state, fallback, endpoint, payload, request, response, cache, bundle, build, deploy, staging, production, rollback, feature flag, regression, flaky test, repro steps, console error, cross-browser, locale, translation key, right-to-left, time zone, accessibility, screen reader, estimate, scope, deadline, blocker, trade-off, follow up, sync, heads-up';
 function callProjectPrompt() {
-  const eps = S.pods.map(p => `${p.n}. ${p.title_en}: ${p.phrases.slice(0, 10).map(x => x.en).join(' / ')}`).join('\n');
-  return `You are my English speaking coach on a voice call. I am a Korean software tech lead. My English is beginner level (CEFR A1-A2). I am moving to a global team and must work in English soon. My goal is to speak in real meetings without freezing.
+  const head = `You are my English speaking coach on a voice call. I am a Korean frontend developer and tech lead (React, TypeScript, web). My English is beginner level (CEFR A1-A2). I am joining a global product team and must work in English soon. My goal is to speak in real meetings without freezing.
 
 ${CALL_RULES}
 
-How to start: when I say hello, greet me in one short sentence and ask: "Which call today? Standup, code review, incident, or surprise me?" If I say a number, use that scene from the list. If I say "surprise me", pick one I have not done recently. Then start the scene at once with one short line.
+How to start: when I say hello, greet me in one short sentence and ask: "Which call today? Standup, code review, design, bug, or surprise me?" If I say a number, use that scene. If I say "surprise me", pick one. Then start the scene at once with one short line.
+
+Scenes with sentences I must learn to say (let me try first, then help me say these):
+${CALL_SCENES}
+
+Words to use often in your questions so I learn them: ${CALL_WORDS}.
 
 My work (use this to make the calls real):
-${(P.work || '').trim() || 'Not written yet. In the first call, ask me in simple English what I am working on this week and use my answers.'}
-
-Scenes and the sentences I am learning (help me use the sentences of the chosen scene, but let me say them myself first):
-${eps}`;
+`;
+  const memo = (P.work || '').trim() || 'Not written yet. In the first call, ask me in simple English what I am working on this week and use my answers.';
+  return head + memo.slice(0, Math.max(200, 7600 - head.length));
 }
 function callQuickPrompt(ep) {
   const scene = ep ? `Role-play this work call: ${ep.title_en}. Help me use: ${ep.phrases.slice(0, 6).map(x => x.en).join(' / ')}` : 'First ask me what I am working on this week, then role-play a work call about it (standup, code review or a planning meeting).';
-  return `You are my English speaking coach on a voice call. I am a Korean software tech lead, beginner level (A1-A2), moving to a global team.\n${scene}\n\n${CALL_RULES}\n\nI will turn on voice mode right after this message. Reply now with only the word "Ready". When I say hello by voice, start the scene with one short line.`;
+  return `You are my English speaking coach on a voice call. I am a Korean frontend developer and tech lead (React, TypeScript), beginner level (A1-A2), joining a global product team.\n${scene}\n\n${CALL_RULES}\n\nI will turn on voice mode right after this message. Reply now with only the word "Ready". When I say hello by voice, start the scene with one short line.`;
 }
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
@@ -600,7 +616,7 @@ function callView() {
       h('p', { class: 'ko' }, '1. 내가 요즘 하는 일을 적어요. 통화에서 이 내용으로 질문이 나옵니다.'), memo,
       h('p', { class: 'ko' }, '2. 지시문을 복사해요.'), btn('통화 코치 지시문 복사', () => { P.work = memo.value; save(); copyText(callProjectPrompt(), '복사했어요. 프로젝트 지시문에 붙여 넣으세요.'); }),
       h('p', { class: 'ko' }, '3. ChatGPT 앱 → 프로젝트 → 새 프로젝트(이름: 영어 통화) → 지침 칸에 붙여 넣기. 그 뒤로는 이 프로젝트에서 새 대화를 열고 음성 버튼 → Hello.'),
-      h('p', { class: 'hint' }, '업무 메모를 바꾸면 다시 복사해서 프로젝트 지시문을 바꿔 주세요.')),
+      h('p', { class: 'hint' }, '지시문은 ChatGPT 지침 칸 한도(8,000자)에 맞춰 7,600자 안으로 만들어져요. 프론트엔드 업무 장면 12개와 자주 쓰는 단어가 들어 있어요. 업무 메모를 바꾸면 다시 복사해서 바꿔 주세요.')),
     h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '클로드로 하려면'), h('h2', null, '클로드 음성 대화'),
       h('p', { class: 'ko' }, '클로드 앱에서 마이크 버튼은 받아쓰기라서 답이 글로만 와요. 목소리로 답을 들으려면 입력칸 오른쪽의 음성 대화 버튼(물결 모양)을 눌러야 합니다.'),
       quick(null, 'https://claude.ai/new?q='), list.slice(0, 3).map(ep => quick(ep, 'https://claude.ai/new?q='))),
