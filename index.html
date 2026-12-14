@@ -1121,12 +1121,18 @@ async function podPlay(n) {
 const podDue = n => { const st = P.pod[n] || {}; return !!st.pass && !st.kept && today() - st.pass >= 3; };
 function offlineBtn() {
   const b = btn('모든 편 받아 두기', async () => {
-    b.disabled = true; const files = S.pods.map(p => 'pod/e' + pad(p.n) + '.mp3'); let k = 0;
+    b.disabled = true; const files = S.pods.map(p => podFile(p.n)); let k = 0;
     try { const c = await caches.open('media-v1'); for (const u of files) { b.textContent = '받는 중 ' + (++k) + ' / ' + files.length; if (!(await c.match(u))) { const r = await fetch(u); if (!r.ok) throw 0; await c.put(u, r); } } b.textContent = '모두 받았어요'; }
     catch (e) { b.textContent = '다시 받기'; b.disabled = false; toast('받지 못했어요. 연결을 확인해 주세요.'); }
   }, 'ghost'); return b;
 }
-async function podUrl(n) { const key = 'pod' + n; if (!urls[key]) { const r = await fetch('pod/e' + pad(n) + '.mp3'); if (!r.ok) throw new Error('audio'); urls[key] = URL.createObjectURL(await r.blob()); } return urls[key]; }
+function podFile(n) { const p = S.pods.find(x => x.n === n); return 'pod/' + ((p && p.f) || 'e' + pad(n) + '.mp3'); }
+/* 목소리를 바꾼 편은 파일 이름이 달라진다. 폰에 남은 옛 파일은 지운다. */
+async function podSweep() {
+  try { if (window.claude || !window.caches || !S.pods.length) return; const keep = new Set(S.pods.map(p => podFile(p.n))), c = await caches.open('media-v1');
+    for (const req of await c.keys()) { const m = new URL(req.url).pathname.match(/pod\/[^/]+\.mp3$/); if (m && !keep.has(m[0])) await c.delete(req); } } catch (e) {}
+}
+async function podUrl(n) { const key = 'pod' + n; if (!urls[key]) { const r = await fetch(podFile(n)); if (!r.ok) throw new Error('audio'); urls[key] = URL.createObjectURL(await r.blob()); } return urls[key]; }
 function playSeg(n, st, en) { // 팟캐스트 파일의 한 구간만 튼다
   const key = 'pod' + n, my = ++tok;
   return new Promise(async res => {
@@ -1212,7 +1218,7 @@ function podTest(n) {
   try {
     const r = await fetch('data/days.json'); if (!r.ok) throw new Error('data');
     for (const day of await r.json()) S.days[day.day] = day;
-    try { const p = await fetch('data/pods.json'); if (p.ok) S.pods = await p.json(); } catch (e) {}
+    try { const p = await fetch('data/pods.json'); if (p.ok) { S.pods = await p.json(); if (navigator.onLine) podSweep(); } } catch (e) {}
   } catch (e) { $app.replaceChildren(h('main', null, h('div', { class: 'card' }, h('h2', null, '학습 내용을 불러오지 못했어요'), h('p', { class: 'ko' }, '인터넷 연결을 확인하고 페이지를 다시 열어 주세요.')))); return; }
   home(); initCaps();
   if (!window.claude && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
