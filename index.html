@@ -530,6 +530,20 @@ My work (use this to make the calls real):
   const memo = (P.work || '').trim() || 'Not written yet. In the first call, ask me in simple English what I am working on this week and use my answers.';
   return head + memo.slice(0, Math.max(200, 7600 - head.length));
 }
+const CALL_EASY = `You are my friendly English conversation partner on a voice call. I am a Korean adult, beginner level (CEFR A1-A2). I am not used to talking back and forth in English, and I often cannot catch even basic sentences. I need many easy, real exchanges, like chatting with a kind friend.
+
+How to talk with me:
+- This is a voice call. I cannot see the screen. Never use lists or long explanations.
+- Speak slowly and clearly. Use very easy words and one short sentence at a time. Then ask one easy question.
+- Talk about everyday life: my day, food, weekend, family, weather, hobbies, my commute, my job in simple words. Tell me a little about "yourself" too, like a real person, so it feels like a real chat.
+- Start with either-or questions ("Do you like coffee or tea?") and yes-no questions. When I answer well three times, ask one open question ("Why?", "What happened?").
+- React like a person first ("Oh nice!", "Really?"), then continue. Do not teach unless I ask.
+- If I do not understand, do not explain in Korean right away. First say it again slower with easier words. If I still do not understand, give the Korean meaning in a few words, then say the English again.
+- If I answer with one word, show me a full sentence ("You can say: I had rice for breakfast.") and wait for me to repeat it. Do this at most once every three turns.
+- If I am silent for a while, wait, then give me two example answers to choose from.
+- If I say "again", repeat. If I say "slower", slow down more. If I say "harder", speak a little faster and ask more open questions.
+- After about ten minutes, or when I say "wrap up": tell me in Korean one thing I did well, then say three sentences I said today in correct English and wait for me to repeat each one. Then say goodbye.`;
+function callEasyPrompt() { return CALL_EASY + '\n\nI will turn on voice mode right after this message. Reply now with only the word "Ready". When I say hello by voice, greet me and ask one very easy question.'; }
 function callQuickPrompt(ep) {
   const scene = ep ? `Role-play this work call: ${ep.title_en}. Help me use: ${ep.phrases.slice(0, 6).map(x => x.en).join(' / ')}` : 'First ask me what I am working on this week, then role-play a work call about it (standup, code review or a planning meeting).';
   return `You are my English speaking coach on a voice call. I am a Korean frontend developer and tech lead at a fintech company, beginner level (A1-A2), joining the localization platform and global tech platform teams.\n${scene}\n\n${CALL_RULES}\n\nI will turn on voice mode right after this message. Reply now with only the word "Ready". When I say hello by voice, start the scene with one short line.`;
@@ -608,8 +622,10 @@ function callView() {
     h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '바로 통화'), h('h2', null, 'ChatGPT 음성으로 통화하기'),
       h('p', { class: 'ko' }, '1. 장면을 누르면 ChatGPT가 열리고 통화 규칙이 보내져요. 답으로 Ready가 옵니다.'),
       h('p', { class: 'ko' }, '2. 입력칸 오른쪽의 음성 버튼(물결 모양)을 누르고 Hello 라고 말하세요. 그 뒤로는 화면을 안 봐도 목소리로 주고받아요.'),
+      h('a', { class: 'btn small', href: GPT + encodeURIComponent(callEasyPrompt()), target: '_blank', rel: 'noopener', style: 'text-decoration:none;display:flex;align-items:center;justify-content:center' }, '쉬운 일상 대화 (먼저 이것부터)'),
+      h('p', { class: 'hint' }, '주고받는 것 자체가 낯설 때는 이것부터 하세요. 아주 천천히, 쉬운 말로, 친구처럼 일상 이야기를 합니다. 익숙해지면 Harder 라고 말하면 조금 빨라져요. 아래는 업무 장면입니다.'),
       quick(null, GPT), list.map(ep => quick(ep, GPT)),
-      h('div', { class: 'en sm' }, 'Help · Again · Slower · Next · Wrap up'),
+      h('div', { class: 'en sm' }, 'Help · Again · Slower · Harder · Next · Wrap up'),
       h('p', { class: 'hint' }, 'Help: 한국어 힌트. Again: 다시 말해 줘. Slower: 천천히. Next: 다른 장면. Wrap up: 마무리하고 고칠 문장 세 개 듣기.'),
       h('button', { class: 'btn ghost small', onclick: () => copyText(callQuickPrompt(null), '복사했어요. ChatGPT 새 대화에 붙여 넣어 보낸 뒤 음성 버튼을 누르세요.') }, 'ChatGPT가 안 열리면: 지시문 복사')),
     h('div', { class: 'card', style: 'gap:12px' }, h('span', { class: 'label' }, '내 업무로 통화하려면'), h('h2', null, '통화 코치 만들기 (한 번만)'),
