@@ -507,6 +507,7 @@ function home() {
         btn(!left.length ? '다시 보기' : doneN ? '이어서 하기' : '오늘 학습 시작', () => dayView(cur), left.length ? '' : 'ghost')),
       h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px;gap:0' },
         S.pods.length > 0 && li(ICON.ear, '#3182f6', '팟캐스트 전체 목록', '36편 · 통과 검사와 기억 검사', '', podList),
+        (S.reads || []).length > 0 && li(ICON.check, '#03a765', '업무 글 읽기', '슬랙·PR·회의 메모 ' + S.reads.length + '편 · 한 편 5분', '', readList),
         li(ICON.ear, '#0aa2c0', '흘려듣기', '이동 중에 오늘 문장을 틀어 두세요', '', () => flow(cur)),
         li(ICON.mic, '#e9404d', '업무 장면 통화', '회의·리뷰 장면으로 영어 통화', '', callView)),
       h('div', { class: 'card', style: 'gap:16px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', null, '4주 계획'), h('span', { class: 'label' }, '끝낸 날 ' + Array.from({ length: 28 }, (_, i) => i + 1).filter(dayDone).length + ' / 28')), plan),
@@ -1042,6 +1043,34 @@ function stats() {
   });
 }
 
+/* ---------- 업무 글 읽기: 실제로 받게 될 짧은 글 ---------- */
+function readList() {
+  S.view = 'readlist'; P.read = P.read || {};
+  frame({ title: '업무 글 읽기', back: home,
+    body: [h('div', { class: 'head' }, h('h1', { class: 'h1' }, '일하면서 받게 될 글'), h('p', { class: 'ko' }, '먼저 영어만 읽고, 막히는 줄만 눌러 뜻을 확인하세요. 끝에 문제 두 개가 있어요.')),
+      h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px;gap:0' }, S.reads.map(r => li(P.read[r.n] ? ICON.check : ICON.play, P.read[r.n] ? '#03a765' : '#3182f6', r.n + '. ' + r.title_ko, r.kind + ' · ' + r.lines.length + '줄', P.read[r.n] ? h('span', { class: 'chip' }, P.read[r.n] + '/' + r.q.length) : '', () => readView(r.n))))] });
+}
+function readView(n) {
+  const r = S.reads.find(x => x.n === n); if (!r) return; S.view = 'step'; stopAudio();
+  const rows = r.lines.map(l => { const ko = h('div', { class: 'ko', style: 'margin-top:4px' }, l.ko); ko.hidden = true;
+    return h('div', { style: 'display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)' },
+      h('button', { class: 'play', 'aria-label': '듣기', html: ICON.play, style: 'flex:none', onclick: () => sayWeb(l.en) }),
+      h('button', { style: 'all:unset;cursor:pointer;flex:1', 'aria-label': '뜻 보기', onclick: () => { ko.hidden = !ko.hidden; } }, h('div', { class: 'en', lang: 'en' }, l.en), ko)); });
+  let qi = 0, ok = 0;
+  const quiz = () => {
+    if (qi >= r.q.length) { P.read = P.read || {}; P.read[n] = ok; const t = today(); if (!P.dates.includes(t)) P.dates.push(t); save();
+      const nx = S.reads.find(x => x.n > n && !P.read[x.n]);
+      return frame({ title: '업무 글 읽기', back: readList, body: [h('div', { class: 'head' }, h('h1', { class: 'h1' }, ok === r.q.length ? '다 맞혔어요' : r.q.length + '문제 중 ' + ok + '개 맞혔어요'), h('p', { class: 'ko' }, '글을 소리 내어 한 번 읽으면 입에도 붙어요.')), h('div', { class: 'card', style: 'gap:0' }, rows)],
+        foot: [btn('목록으로', readList, 'ghost'), nx && btn('다음 글', () => readView(nx.n))].filter(Boolean) }); }
+    const q = r.q[qi], foot = h('span');
+    const [, list] = quizCard({ prompt: null, choices: q.choices, answer: q.answer, why: q.why, onDone: good => { if (good) ok++; qi++; foot.replaceWith(btn(qi < r.q.length ? '다음' : '결과 보기', quiz)); } });
+    frame({ title: '문제 ' + (qi + 1) + ' / ' + r.q.length, back: () => readView(n), body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, r.title_ko), h('h1', { class: 'h1', style: 'font-size:23px' }, q.q)), list], foot: [foot] });
+  };
+  frame({ title: '업무 글 읽기', back: readList,
+    body: [h('div', { class: 'head' }, h('span', { class: 'eyebrow' }, r.kind), h('h1', { class: 'h1' }, r.title_ko), h('p', { class: 'ko' }, '줄을 누르면 뜻이 나와요. 왼쪽 버튼은 소리예요.')), h('div', { class: 'card', style: 'gap:0' }, rows)],
+    foot: [btn('문제 풀기', quiz)] });
+}
+
 /* ---------- 주간 말하기 점검: 대본 없이 2분 ---------- */
 const WK_Q = [['Tell me about yourself and what you do at work.', '자기소개와 하는 일을 말해 보세요.'], ['What did you work on this week? What went well, and what was hard?', '이번 주에 한 일, 잘된 것과 어려웠던 것.'], ['Explain a problem you solved recently. What was the cause, and how did you fix it?', '최근에 해결한 문제. 원인과 해결 방법.'], ['What is your team trying to achieve, and why does it matter?', '우리 팀의 목표와 그것이 중요한 이유.']];
 function weekCheck() {
@@ -1307,6 +1336,7 @@ function podTest(n) {
   try {
     const r = await fetch('data/days.json'); if (!r.ok) throw new Error('data');
     for (const day of await r.json()) S.days[day.day] = day;
+    try { const r = await fetch('data/reads.json'); if (r.ok) S.reads = await r.json(); } catch (e) {}
     try { const p = await fetch('data/pods.json'); if (p.ok) { S.pods = await p.json(); if (navigator.onLine) podSweep(); } } catch (e) {}
   } catch (e) { $app.replaceChildren(h('main', null, h('div', { class: 'card' }, h('h2', null, '학습 내용을 불러오지 못했어요'), h('p', { class: 'ko' }, '인터넷 연결을 확인하고 페이지를 다시 열어 주세요.')))); return; }
   home(); initCaps();
