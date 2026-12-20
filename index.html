@@ -508,6 +508,7 @@ function home() {
       h('div', { class: 'card', style: 'padding-top:12px;padding-bottom:12px;gap:0' },
         S.pods.length > 0 && li(ICON.ear, '#3182f6', '팟캐스트 전체 목록', '36편 · 통과 검사와 기억 검사', '', podList),
         (S.reads || []).length > 0 && li(ICON.check, '#03a765', '업무 글 읽기', '슬랙·PR·회의 메모 ' + S.reads.length + '편 · 한 편 5분', '', readList),
+        li(ICON.play, '#e8590c', '실제 사람 말 듣기', '유튜브에서 진짜 속도의 영어 · 하루 5~10분', '', realList),
         li(ICON.ear, '#0aa2c0', '흘려듣기', '이동 중에 오늘 문장을 틀어 두세요', '', () => flow(cur)),
         li(ICON.mic, '#e9404d', '업무 장면 통화', '회의·리뷰 장면으로 영어 통화', '', callView)),
       h('div', { class: 'card', style: 'gap:16px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', null, '4주 계획'), h('span', { class: 'label' }, '끝낸 날 ' + Array.from({ length: 28 }, (_, i) => i + 1).filter(dayDone).length + ' / 28')), plan),
@@ -1041,6 +1042,21 @@ function stats() {
       backupCard(),
     ],
   });
+}
+
+/* ---------- 실제 사람 말 듣기: 녹음 성우가 아닌 진짜 말 (유튜브 검색으로 연다) ---------- */
+const REAL = [
+  ['1~2주 · 쉬운 말부터', [['길거리 인터뷰 (쉬운 영어, 자막 있음)', 'Easy English street interviews'], ['천천히 말하는 일상 대화', 'slow English conversation for beginners daily life'], ['6분짜리 쉬운 방송', 'BBC 6 Minute English'], ['처음 만나 나누는 가벼운 대화', 'English small talk at work examples']]],
+  ['3~4주 · 일하는 사람들의 말', [['개발자의 하루', 'software engineer day in the life vlog'], ['스탠드업 회의 실제 모습', 'daily standup meeting example software team'], ['코드 리뷰를 말로 하는 모습', 'live code review pull request walkthrough'], ['다국어 지원 발표', 'internationalization localization conference talk frontend'], ['테크리드가 말하는 일', 'tech lead responsibilities talk']]],
+];
+function realList() {
+  S.view = 'real';
+  const link = (t, q) => h('a', { class: 'btn ghost small', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener', style: 'text-decoration:none;display:flex;align-items:center;justify-content:flex-start;text-align:left' }, t);
+  frame({ title: '실제 사람 말 듣기', back: home,
+    body: [h('div', { class: 'head' }, h('h1', { class: 'h1' }, '진짜 속도의 영어에 귀를 열어요'), h('p', { class: 'ko' }, '팟캐스트는 또박또박 읽은 소리예요. 실제 사람은 더 빠르고 뭉개서 말합니다. 하루 5~10분만 들어도 귀가 달라져요.')),
+      h('div', { class: 'card', style: 'gap:8px' }, h('h2', null, '듣는 법'), h('p', { class: 'ko' }, '1. 영어 자막을 켜고, 설정에서 재생 속도를 0.75로 낮춰요.'), h('p', { class: 'ko' }, '2. 같은 1분을 세 번 들어요: 자막 보고 → 자막 가리고 → 한 문장씩 멈추고 따라 말하기.'), h('p', { class: 'ko' }, '3. 다 알아들으려 하지 말고, 들린 문장 하나만 전화 연습 화면의 "고쳐 받은 문장 남기기"에 적어 두세요.')),
+      REAL.map(([name, items]) => h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, name), items.map(([t, q]) => link(t, q)))),
+      h('p', { class: 'hint' }, '버튼을 누르면 유튜브 검색 결과가 열려요. 10분 안쪽의 짧은 영상을 고르세요.')] });
 }
 
 /* ---------- 업무 글 읽기: 실제로 받게 될 짧은 글 ---------- */
