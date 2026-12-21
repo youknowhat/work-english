@@ -591,19 +591,22 @@ async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch (e) { frame({ title: '지시문', back: callView, body: [h('p', { class: 'ko' }, '아래 글을 길게 눌러 전체 선택한 뒤 복사하세요.'), h('textarea', { rows: 16, readonly: true }, text)] }); }
 }
-/* 진짜 통화: 일레븐랩스 음성 에이전트(설치형 앱에서만). 에이전트 번호는 data/call.json에 있다. */
+/* 진짜 통화: 일레븐랩스 음성 에이전트(설치형 앱에서만). 에이전트 번호는 공개 저장소에 두지 않고 이 폰(localStorage)에만 둔다. */
 const LIVE = { conv: null, lock: null, id: undefined };
 const LIVE_SDK = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.42.0/+esm';
+const LIVE_KEY = 'workenglish.agent';
 async function liveAgent() {
   if (LIVE.id !== undefined) return LIVE.id;
-  try { const r = await fetch('data/call.json', { cache: 'no-store' }); LIVE.id = r.ok ? ((await r.json()).agentId || null) : null; } catch (e) { LIVE.id = null; }
+  try { LIVE.id = (localStorage.getItem(LIVE_KEY) || '').trim() || null; } catch (e) { LIVE.id = null; }
   return LIVE.id;
 }
+const LIVE_HELLO = ["Hey Min! Good to hear you. How's it going?", "Hi Min! How's your day so far?", "Hey Min! Nice to hear your voice. How are you doing?", "Hi Min! What's up?", "Hey Min! How have you been?"];
 function liveVars(ep) {
   return {
-    scene: ep ? `${ep.title_en}. ${ep.scene_en || ''}`.trim() : 'Free talk about my real work this week. Start like a short standup or a one-on-one.',
+    hello: LIVE_HELLO[Math.floor(Math.random() * LIVE_HELLO.length)], opener: callOpen(),
+    scene: ep ? `bring up this work situation naturally and talk it through: ${ep.title_en}. ${ep.scene_en || ''}`.trim() : 'ask casually about one small part of work (a meeting today, a teammate, something that went well or badly, a plan for this week), or just keep chatting if Min prefers.',
     phrases: ep ? ep.phrases.slice(0, 8).map(x => x.en).join(' / ') : 'none',
-    work: (P.work || '').trim().slice(0, 1500) || 'Not written. Ask me what I am working on this week.',
+    work: (P.work || '').trim().slice(0, 1500) || 'Not written. Do not ask about it at the start.',
   };
 }
 async function liveEnd() {
@@ -639,10 +642,17 @@ function liveCard(list) {
       say(e && e.name === 'NotAllowedError' ? '마이크를 쓸 수 없어요. 주소창 왼쪽 자물쇠 → 권한에서 마이크를 허용해 주세요.' : '연결하지 못했어요: ' + (e && e.message || e), true);
     }
   };
-  return h('div', { class: 'card', style: 'gap:12px' }, h('span', { class: 'label' }, '바로 통화'), h('h2', null, '영어 코치에게 전화 걸기'),
+  return h('div', { class: 'card', style: 'gap:12px' }, h('span', { class: 'label' }, '바로 통화'), h('h2', null, '원어민 동료에게 전화 걸기'),
     h('p', { class: 'ko' }, '버튼을 한 번 누르면 연결돼요. 그 뒤로는 말만 하면 됩니다. 상대가 목소리로 답해요.'), sel, b, stat, log,
-    h('div', { class: 'en sm' }, 'Help · Again · Slower · Next · Wrap up'),
+    h('div', { class: 'en sm' }, 'Let me think. · Hold on. · Help · Again · Slower · Next · Feedback'),
     h('p', { class: 'hint' }, '통화하는 동안은 화면이 꺼지지 않게 해 둡니다. 폰을 주머니에 넣을 때는 화면이 눌리지 않게 뒤집어 두세요.'));
+}
+function liveSetup() {
+  const inp = h('input', { type: 'text', placeholder: 'agent_…', autocomplete: 'off', spellcheck: 'false', style: 'min-height:48px;font-size:16px;border-radius:12px;padding:0 12px' });
+  try { inp.value = localStorage.getItem(LIVE_KEY) || ''; } catch (e) {}
+  return h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '끝까지 기다려 주는 통화'), h('h2', null, '실시간 통화 번호'),
+    h('p', { class: 'ko' }, '말이 끝날 때까지 기다리도록 맞춘 통화 상대가 준비되면 번호를 알려 드려요. 여기에 넣으면 이 화면 맨 위에 전화 걸기 버튼이 생깁니다. 번호는 이 폰에만 저장돼요.'), inp,
+    btn('저장', () => { const v = inp.value.trim(); if (v && !/^[A-Za-z0-9_-]{8,80}$/.test(v)) return toast('번호 모양이 아니에요. 받은 글자를 그대로 붙여 넣어 주세요.'); try { v ? localStorage.setItem(LIVE_KEY, v) : localStorage.removeItem(LIVE_KEY); } catch (e) {} LIVE.id = undefined; toast(v ? '저장했어요.' : '지웠어요.'); callView(); }, 'ghost'));
 }
 const GPT = 'https://chatgpt.com/?q=';
 function callView() {
@@ -679,6 +689,7 @@ function callView() {
       h('p', { class: 'ko' }, '2. 지시문을 복사해요.'), btn('통화 코치 지시문 복사', () => { P.work = memo.value; save(); copyText(callProjectPrompt(), '복사했어요. 프로젝트 지시문에 붙여 넣으세요.'); }),
       h('p', { class: 'ko' }, '3. ChatGPT 앱 → 프로젝트 → 영어 통화 → 지침 칸의 옛 글을 지우고 붙여 넣기(처음이면 새 프로젝트를 만들어요). 그 뒤로는 이 프로젝트에서 새 대화를 열고 음성 버튼 → Hello.'),
       h('p', { class: 'hint' }, '지시문은 ChatGPT 지침 칸 한도(8,000자)에 맞춰 7,600자 안으로 만들어져요. 2026-12-22에 바뀌었어요: 가벼운 이야기로 시작하고, 말이 끝날 때까지 기다리고, 뜻이 안 통할 때만 고쳐 줍니다. 전에 붙여 넣었다면 다시 복사해서 바꿔 주세요. 다국어 플랫폼·글로벌 테크 플랫폼 업무 장면 11개와 자주 쓰는 단어가 들어 있어요. 회사 이름이나 진행 중인 과제는 위 업무 메모에 적으면 통화에 반영돼요. 업무 메모를 바꾸면 다시 복사해서 바꿔 주세요.')),
+    outside ? liveSetup() : null,
     h('div', { class: 'card', style: 'gap:10px' }, h('span', { class: 'label' }, '클로드로 하려면'), h('h2', null, '클로드 음성 대화'),
       h('p', { class: 'ko' }, '클로드 앱에서 마이크 버튼은 받아쓰기라서 답이 글로만 와요. 목소리로 답을 들으려면 입력칸 오른쪽의 음성 대화 버튼(물결 모양)을 눌러야 합니다.'),
       quick(null, 'https://claude.ai/new?q='), list.slice(0, 3).map(ep => quick(ep, 'https://claude.ai/new?q='))),
